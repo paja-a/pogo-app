@@ -1241,8 +1241,9 @@
 
       <div class="section-head">
         <h2 class="section-h2">기간 한정 집중 파밍 알람</h2>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="btn sm" id="open-add-event-btn">+ 이벤트 타겟 추가</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn sm" id="refresh-live-feed-btn">실시간 레이드·로켓단 갱신</button>
+          <button type="button" class="btn sm" id="open-add-event-btn">+ 타겟 추가</button>
         </div>
       </div>
 
@@ -1839,6 +1840,175 @@
         : '마스터 토큰(paja_master_pat_v1)이 감지되었습니다.';
     }
 
+    var liveFeedEvents = [];
+    var LS_LIVE_FEED = 'pogo_live_scrapedduck_v1';
+
+    function resolveEnglishPokeId(engName, imgUrl) {
+      var raw = String(engName || '').trim();
+      var mPm = String(imgUrl || '').match(/(?:pm|pokemon_icon_0*)(\d{1,4})(?:[._]|$)/i);
+      if (mPm) {
+        var pid = parseInt(mPm[1], 10);
+        if (SPECIES_MAP[pid]) return pid;
+      }
+      var clean = raw
+        .replace(/^Shadow\s+/i, '')
+        .replace(/^Mega\s+/i, '')
+        .replace(/^Primal\s+/i, '')
+        .replace(/^Dynamax\s+/i, '')
+        .replace(/^Gigantamax\s+/i, '')
+        .replace(/^(Alolan|Galarian|Hisuian|Paldean)\s+/i, '')
+        .replace(/\s+(wearing|in|with)\s+.+$/i, '')
+        .replace(/^Party Top Hat\s+/i, '')
+        .replace(/\s*\([^)]*\)\s*$/g, '')
+        .replace(/\s+[XY]$/i, '')
+        .trim()
+        .toLowerCase();
+      if (NAME_TO_ID[clean]) return NAME_TO_ID[clean];
+      var found = 0;
+      Object.keys(SPECIES_MAP).some(function(k) {
+        var sp = SPECIES_MAP[k];
+        if (clean.indexOf(sp.en.toLowerCase()) !== -1) {
+          found = sp.id;
+          return true;
+        }
+        return false;
+      });
+      return found;
+    }
+
+    function translateLiveName(engName, sid) {
+      var sp = SPECIES_MAP[sid];
+      if (!sp) return engName;
+      var raw = String(engName || '');
+      var prefix = '';
+      if (/^Shadow\s+/i.test(raw)) prefix += '그림자 ';
+      if (/^Mega\s+/i.test(raw)) prefix += '메가 ';
+      if (/^Primal\s+/i.test(raw)) prefix += '원시 ';
+      if (/Alolan\s+/i.test(raw)) prefix += '알로라 ';
+      else if (/Galarian\s+/i.test(raw)) prefix += '가라르 ';
+      else if (/Hisuian\s+/i.test(raw)) prefix += '히스이 ';
+      else if (/Paldean\s+/i.test(raw)) prefix += '팔데아 ';
+      var suffix = '';
+      if (/wearing|outfit|Hat|costume/i.test(raw)) suffix = ' (코스튬)';
+      return prefix + sp.ko + suffix;
+    }
+
+    async function fetchLiveScrapedDuck(manual) {
+      try {
+        var cached = localStorage.getItem(LS_LIVE_FEED);
+        if (cached && !manual) {
+          var cObj = JSON.parse(cached);
+          if (cObj && Array.isArray(cObj.items)) {
+            liveFeedEvents = cObj.items;
+            if (Date.now() - (cObj.ts || 0) < 3 * 3600 * 1000) {
+              if (ui.view === 'brief') renderBriefView();
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+
+      try {
+        var base = 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/';
+        var rRes = await fetch(base + 'raids.json?_t=' + Date.now());
+        var rkRes = await fetch(base + 'rocketLineups.json?_t=' + Date.now());
+        var built = [];
+
+        if (rRes.ok) {
+          var raids = await rRes.json();
+          var rTargets = [];
+          (raids || []).forEach(function(r) {
+            var sid = resolveEnglishPokeId(r.name, r.image);
+            if (!sid) return;
+            var isSh = /^Shadow\s+/i.test(r.name);
+            var isMg = /^Mega\s+|^Primal\s+/i.test(r.name);
+            var isCos = /wearing|outfit|Hat/i.test(r.name);
+            var tierKo = String(r.tier || '레이드')
+              .replace('1-Star Raids', '1성')
+              .replace('3-Star Raids', '3성')
+              .replace('5-Star Raids', '5성')
+              .replace('Mega Raids', '메가');
+            var ch = isSh ? ('그림자 ' + tierKo + ' 레이드') : (isMg ? '메가 레이드' : (tierKo + ' 레이드'));
+            var obj = {
+              id: sid,
+              name: translateLiveName(r.name, sid),
+              channel: ch,
+              ivFloor: isSh ? '6/6/6 (정화 4별 1/37)' : '10/10/10 (4별 1/216)'
+            };
+            if (isCos && sid === 25) { obj.form = 'costume'; obj.costumeId = 'c-pika-partytop'; }
+            else if (isCos && sid === 39) { obj.form = 'costume'; obj.costumeId = 'c-jiggly-ribbon'; }
+            else if (isCos && sid === 163) { obj.form = 'costume'; obj.costumeId = 'c-hoothoot-ny'; }
+            rTargets.push(obj);
+          });
+          if (rTargets.length) {
+            built.push({
+              id: 'live-raids-auto',
+              title: '실시간 체육관 레이드 보스 (자동 스캔)',
+              badge: 'LIVE 레이드 ' + rTargets.length + '종',
+              urgent: true,
+              bonus: '현재 체육관에 실제 등장 중인 1·3·5성·메가·그림자 레이드 보스 중 내 도감 미완성 타겟만 자동 추출합니다.',
+              targets: rTargets
+            });
+          }
+        }
+
+        if (rkRes.ok) {
+          var rockets = await rkRes.json();
+          var seenRk = {};
+          var rkTargets = [];
+          (rockets || []).forEach(function(trainer) {
+            var who = trainer.name || 'GO 로켓단';
+            var role = trainer.type ? (trainer.type + ' 조무래기') : who;
+            ['firstPokemon', 'secondPokemon', 'thirdPokemon'].forEach(function(slotKey) {
+              (trainer[slotKey] || []).forEach(function(p) {
+                if (!p.isEncounter) return;
+                var sid = resolveEnglishPokeId(p.name, p.image);
+                if (!sid || seenRk[sid]) return;
+                var sp = SPECIES_MAP[sid];
+                if (!sp) return;
+                // Only surface in live Rocket alert if Shadow or Purified or Hundo is missing in its family!
+                var fam = CHAIN_MAP[sp.chain] || [sid];
+                var missShOrPu = fam.some(function(fid) {
+                  var fsp = SPECIES_MAP[fid];
+                  var chk = getCheckMask(fid);
+                  return ((fsp.mask & 128) && !(chk & 128)) || ((fsp.mask & 256) && !(chk & 256));
+                });
+                if (!missShOrPu) return;
+                seenRk[sid] = true;
+                rkTargets.push({
+                  id: sid,
+                  name: '그림자 ' + sp.ko,
+                  channel: 'GO 로켓단 (' + role + ')',
+                  ivFloor: '날씨부스트 시 정화 4별 1/64'
+                });
+              });
+            });
+          });
+          if (rkTargets.length) {
+            built.push({
+              id: 'live-rockets-auto',
+              title: '현재 GO 로켓단 포획 가능 그림자·정화 미완성 타겟 (자동 스캔)',
+              badge: 'LIVE 로켓단 ' + rkTargets.length + '가문 미완',
+              urgent: false,
+              bonus: '현재 로켓단 조무래기·간부·비주기가 실제 드롭하는 그림자 포켓몬 중 내 그림자·정화 도감이 비어 있는 가문입니다.',
+              targets: rkTargets
+            });
+          }
+        }
+
+        if (built.length) {
+          liveFeedEvents = built;
+          try {
+            localStorage.setItem(LS_LIVE_FEED, JSON.stringify({ ts: Date.now(), items: built }));
+          } catch (e) {}
+          if (ui.view === 'brief') renderBriefView();
+          if (manual) showToast('실시간 레이드·로켓단 라인업을 최신 상태로 갱신했습니다');
+        }
+      } catch (err) {
+        if (manual) showToast('실시간 피드 연결 실패 (내장 일정으로 표시 중)');
+      }
+    }
+
     async function pullFromGitHub(silent) {
       var pat = getPat();
       if (!pat) {
@@ -2209,7 +2379,7 @@
       if (ui.evFilter === 'pinned') {
         evWrap.innerHTML = '';
       } else {
-        var allEvents = (state.customEvents || []).concat(eventsData.events || []);
+        var allEvents = (state.customEvents || []).concat(liveFeedEvents || []).concat(eventsData.events || []);
         var groupsHtml = '';
         allEvents.forEach(function(ev) {
           if (ui.evFilter === 'urgent' && !ev.urgent) return;
@@ -3337,11 +3507,16 @@
       }
     });
 
+    document.getElementById('refresh-live-feed-btn').addEventListener('click', function() {
+      fetchLiveScrapedDuck(true);
+    });
+
     ingestHashPat();
     loadLocal();
     applyThemeAndTypography();
     updateSyncIndicators();
     renderAll();
+    fetchLiveScrapedDuck(false);
     if (getPat()) {
       pullFromGitHub(true);
     }
