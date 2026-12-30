@@ -1,0 +1,18 @@
+{
+  "name": "올도감 노트 · Pokémon GO 10종 도감",
+  "short_name": "올도감 노트",
+  "description": "포켓몬 GO 10종 올도감(일반·이로치·반짝·XXL·XXS·거다이·메가·그림자·정화·4별) 통합 체크리스트, 이벤트 집중 알람 및 인게임 검색식 생성기",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3EFE7",
+  "theme_color": "#F3EFE7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
