@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="포켓몬 GO 10종 올도감(일반·이로치·반짝·XXL·XXS·거다이·메가·그림자·정화·4별) 통합 체크리스트, 실시간 이벤트 파밍 알람 및 인게임 미등록 검색식 생성기" />
   <meta name="theme-color" content="#F3EFE7" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>올도감 노트 · Master Pokédex</title>
+  <title>올도감 노트 · Pokémon GO 10종 도감 트래커</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -172,11 +173,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Masthead */
+    /* Masthead (100% Standalone — No Control Tower link) */
     .masthead {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 35;
       background: var(--bg);
       border-bottom: 1px solid var(--rule);
       min-height: calc(56px + env(safe-area-inset-top, 0px));
@@ -189,32 +190,9 @@
 
     .brand-group {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 10px;
       min-width: 0;
-    }
-
-    .tower-home-pill {
-      display: inline-flex;
-      align-items: center;
-      height: 28px;
-      padding: 0 9px;
-      border-radius: var(--r-full);
-      border: 1px solid var(--rule-strong);
-      background: var(--surface);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.0252em;
-      color: var(--ink-muted);
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .tower-home-pill:hover { color: var(--ink); background: var(--interact-hover); }
-    body[data-theme="eink"] .tower-home-pill {
-      border: 1.25px solid #000000;
-      background: #FFFFFF;
-      color: #000000;
     }
 
     .brand-mark {
@@ -293,6 +271,32 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .autosave-pill {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: var(--r-full);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ok);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .autosave-pill.just-saved {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+    }
+    body[data-theme="eink"] .autosave-pill {
+      border: 1.25px solid #000000;
+      background: #FFFFFF;
+      color: #000000;
     }
 
     .icon-btn {
@@ -374,7 +378,7 @@
     .folio-shell {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 24px calc(48px + env(safe-area-inset-bottom, 0px));
+      padding: 24px 24px calc(56px + env(safe-area-inset-bottom, 0px));
     }
 
     .view-panel { display: none; }
@@ -382,7 +386,7 @@
 
     .page-header {
       padding-bottom: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--rule-strong);
     }
 
@@ -395,9 +399,9 @@
       margin-bottom: 6px;
     }
 
-    .folio-h1 {
+    .page-h1 {
       margin: 0;
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 700;
       line-height: 1.26;
       letter-spacing: -0.026em;
@@ -440,7 +444,7 @@
       border: 1px solid var(--card-border);
       border-radius: var(--r-md);
       padding: 11px 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     body[data-theme="eink"] details.folio-note { border: 1.25px solid #000000; }
     details.folio-note summary {
@@ -519,9 +523,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       height: 34px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: var(--r-sm);
       border: 1px solid var(--rule-strong);
       background: var(--surface);
@@ -533,12 +537,13 @@
       white-space: nowrap;
     }
     .btn:hover { background: var(--interact-hover); }
+    .btn:active { background: var(--interact-active); }
     .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: var(--accent-ink);
     }
-    .btn.sm { height: 28px; padding: 0 9px; font-size: 12px; }
+    .btn.sm { height: 28px; padding: 0 8px; font-size: 12px; }
     body[data-theme="eink"] .btn { border: 1.25px solid #000000; background: #FFFFFF; color: #000000; }
     body[data-theme="eink"] .btn.primary { background: #000000; color: #FFFFFF; }
 
@@ -553,7 +558,7 @@
       border-radius: 0 var(--r-md) var(--r-md) 0;
       font-size: 13px;
       color: var(--ink-body);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     body[data-theme="eink"] .patch-strip { border: 1.25px solid #000000; border-left-width: 4px; }
 
@@ -563,7 +568,7 @@
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 4px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
     .filter-scroll::-webkit-scrollbar { display: none; }
@@ -602,7 +607,7 @@
       border: 1px solid var(--card-border);
       border-radius: var(--r-lg);
       box-shadow: none;
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
     }
     body[data-theme="eink"] .event-group { border: 1.25px solid #000000; }
@@ -627,7 +632,7 @@
     }
 
     .event-bonus {
-      margin: 6px 0 0;
+      margin: 5px 0 0;
       font-size: 13px;
       color: var(--ink-muted);
       line-height: 1.5;
@@ -651,6 +656,7 @@
       gap: 7px;
       cursor: pointer;
     }
+    .target-card:hover { border-color: var(--rule-strong); }
     .target-card.done-card { opacity: 0.62; }
     body[data-theme="eink"] .target-card { border: 1.25px solid #000000; background: #FFFFFF; opacity: 1; }
 
@@ -739,16 +745,26 @@
     }
     body[data-theme="eink"] .meter-fill { background: #000000; border-radius: 0; }
 
-    /* Dex Controls & Grid (View 2) */
+    /* Sticky Search & Filter Subbar (View 2 & View 3 Ergonomics!) */
+    .sticky-toolbar {
+      position: sticky;
+      top: calc(56px + env(safe-area-inset-top, 0px));
+      z-index: 25;
+      background: var(--bg);
+      padding: 10px 0 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
     .control-panel {
       background: var(--surface);
       border: 1px solid var(--card-border);
       border-radius: var(--r-lg);
-      padding: 13px;
-      margin-bottom: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     body[data-theme="eink"] .control-panel { border: 1.25px solid #000000; }
 
@@ -758,12 +774,50 @@
       align-items: center;
     }
 
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap .text-input {
+      padding-right: 34px;
+    }
+
+    .input-clear-x {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--r-full);
+      border: 0;
+      background: var(--tint);
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .input-clear-x.visible { display: inline-flex; }
+    body[data-theme="eink"] .input-clear-x { border: 1px solid #000000; background: #FFFFFF; color: #000000; }
+
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     .text-input, .select-input {
       height: 36px;
       padding: 0 11px;
       border-radius: var(--r-sm);
       border: 1px solid var(--rule-strong);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--ink);
       font-size: 14px;
       letter-spacing: 0.0145em;
@@ -774,6 +828,12 @@
     body[data-theme="eink"] .select-input {
       border: 1.25px solid #000000;
       background: #FFFFFF;
+    }
+
+    .filter-bar-3col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 0.95fr;
+      gap: 8px;
     }
 
     .filter-bar-2col {
@@ -798,6 +858,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+    .poke-grid.compact-mode {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
 
     .poke-card {
       background: var(--surface);
@@ -809,6 +873,11 @@
       flex-direction: column;
       gap: 10px;
       min-width: 0;
+    }
+    .poke-grid.compact-mode .poke-card {
+      padding: 9px 11px;
+      gap: 7px;
+      border-radius: var(--r-md);
     }
     .poke-card.unreleased { opacity: 0.65; }
     body[data-theme="eink"] .poke-card { border: 1.25px solid #000000; opacity: 1; }
@@ -847,6 +916,7 @@
       letter-spacing: -0.005em;
       color: var(--ink);
     }
+    .poke-grid.compact-mode .poke-ko { font-size: 15px; }
 
     .poke-en {
       font-size: 12px;
@@ -861,7 +931,7 @@
       grid-area: status;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .poke-details {
@@ -871,12 +941,17 @@
       gap: 4px;
       align-items: center;
     }
+    .poke-grid.compact-mode .poke-details { display: none; }
 
-    /* 10-Slot Toggle Matrix (5 x 2) */
+    /* 10-Slot Toggle Matrix */
     .slot-matrix {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 5px;
+    }
+    .poke-grid.compact-mode .slot-matrix {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 3px;
     }
 
     .slot-btn {
@@ -896,6 +971,12 @@
       justify-content: center;
       line-height: 1.15;
       min-width: 0;
+      user-select: none;
+    }
+    .poke-grid.compact-mode .slot-btn {
+      height: 28px;
+      font-size: 11px;
+      letter-spacing: -0.01em;
     }
     .slot-btn:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
 
@@ -1009,6 +1090,35 @@
     }
     body[data-theme="eink"] .query-box { border: 1px solid #000000; background: #FFFFFF; }
 
+    /* Floating Back-to-Top Button */
+    .back-to-top {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      z-index: 45;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--r-full);
+      border: 1px solid var(--rule-strong);
+      background: var(--elevated);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      box-shadow: var(--sheet-shadow);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+    .back-to-top.visible { display: inline-flex; }
+    .back-to-top:hover { background: var(--surface); }
+    body[data-theme="eink"] .back-to-top {
+      border: 1.5px solid #000000;
+      background: #FFFFFF;
+      color: #000000;
+    }
+
     /* Modal / Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
@@ -1036,29 +1146,48 @@
     }
     body[data-theme="eink"] .sheet-dialog { border: 2px solid #000000; }
 
-    /* Toast */
+    /* Toast with Optional Action (Undo!) */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
       z-index: 90;
       background: var(--ink);
       color: var(--bg);
-      padding: 9px 15px;
-      border-radius: var(--r-full);
+      padding: 8px 13px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
+      line-height: 1.35;
       box-shadow: var(--sheet-shadow);
+      width: max-content;
       max-width: calc(100vw - 32px);
-      text-align: center;
       display: none;
+      align-items: center;
+      gap: 9px;
     }
-    .toast.show { display: block; }
+    .toast.show { display: inline-flex; }
+    .toast-undo-btn {
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      border-radius: var(--r-sm);
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     body[data-theme="eink"] .toast {
       background: #000000;
       color: #FFFFFF;
       border: 1.5px solid #000000;
+    }
+
+    body.is-scrolled .toast {
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Mobile Bottom Dock */
@@ -1067,6 +1196,9 @@
     }
 
     @media (max-width: 860px) {
+      .text-input, .select-input {
+        font-size: 16px;
+      }
       .masthead {
         padding: env(safe-area-inset-top, 0px) 20px 0;
       }
@@ -1074,14 +1206,30 @@
         display: none;
       }
       .folio-shell {
-        padding: 18px 20px calc(102px + env(safe-area-inset-bottom, 0px));
+        padding: 18px 20px calc(106px + env(safe-area-inset-bottom, 0px));
       }
-      .folio-h1 { font-size: 24px; }
+      .page-h1 { font-size: 24px; }
       .score-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .target-list, .poke-grid {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .filter-bar-3col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-bar-3col > :first-child {
+        grid-column: 1 / -1;
+      }
+      .back-to-top {
+        right: 16px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      }
+      .toast {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+      body.is-scrolled .toast {
+        bottom: calc(122px + env(safe-area-inset-bottom, 0px));
       }
       .mobile-dock {
         position: fixed;
@@ -1137,13 +1285,16 @@
           "details details";
         grid-template-columns: 1fr auto;
       }
+      .poke-grid.compact-mode .slot-matrix {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
       .target-head {
         grid-template-areas:
           "num status"
           "title title";
         grid-template-columns: 1fr auto;
       }
-      .filter-bar-2col {
+      .filter-bar-2col, .filter-bar-3col {
         grid-template-columns: 1fr;
       }
       .unown-grid {
@@ -1164,7 +1315,6 @@
 <body data-theme="paper" data-font="sans">
   <header class="masthead" id="masthead">
     <div class="brand-group">
-      <a class="tower-home-pill" href="/" aria-label="관제탑으로 돌아가기">← 관제탑</a>
       <button type="button" class="brand-mark" id="brand-home-btn">올도감 노트</button>
       <span class="brand-sub">Pokémon GO · 10종 통합 도감</span>
     </div>
@@ -1172,10 +1322,10 @@
       <button type="button" data-nav="brief" class="active">집중 알람</button>
       <button type="button" data-nav="dex">10종 도감</button>
       <button type="button" data-nav="forms">폼 · 코스튬</button>
-      <button type="button" data-nav="tools">검색식 · 동기화</button>
+      <button type="button" data-nav="tools">검색식 · 백업</button>
     </nav>
     <div class="masthead-actions">
-      <button type="button" class="icon-btn" id="quick-sync-btn" title="클라우드 동기화 상태">로컬 저장</button>
+      <button type="button" class="autosave-pill num-tab" id="autosave-status-btn" title="클릭 시 백업 및 동기화 설정으로 이동">자동저장 ✓</button>
       <button type="button" class="icon-btn" id="aa-btn" aria-expanded="false" aria-label="화면 및 글자 설정">Aa</button>
     </div>
   </header>
@@ -1216,25 +1366,21 @@
   </aside>
 
   <main class="folio-shell">
+    <h1 class="page-h1" id="main-page-h1" style="margin-bottom:4px;">이번 기간 집중 타겟 &amp; 10종 현황</h1>
+    <p class="folio-sub" id="main-page-sub" style="padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--rule-strong);">진행·예정 이벤트 등장 포켓몬을 내 10종 도감 빈칸과 자동 대조해 지금 어떤 방식으로 파밍해야 하는지 띄워줍니다.</p>
+
     <!-- VIEW 1: 집중 브리핑 & 이벤트 타겟 알람 -->
     <section class="view-panel active" id="view-brief">
-      <div class="page-header">
-        <div class="eyebrow" id="season-eyebrow">SEASON 25 · MASTER POKÉDEX</div>
-        <h1 class="folio-h1">이번 기간 집중 타겟 &amp; 10종 현황</h1>
-        <p class="folio-sub">진행·예정 이벤트 등장 포켓몬을 내 10종 도감 빈칸과 자동 대조해 지금 어떤 방식으로 파밍해야 하는지 띄워줍니다.</p>
-      </div>
-
       <div class="patch-strip prose" id="patch-headline"></div>
 
       <details class="folio-note" id="quick-onboarding-note">
         <summary>빠른 초기 세팅 (기본 도감을 거의 다 채우신 경우 1분 완료법)</summary>
         <div class="folio-note-body prose">
-          <p style="margin:0 0 10px;">960종을 처음부터 하나씩 누르지 마세요. 아래 <strong>구현된 일반 도감 전체 채우기</strong>를 누른 뒤, <code>10종 도감</code> 탭에서 아직 못 채운 몇 마리만 체크 해제하면 1분 만에 세팅이 끝납니다.</p>
+          <p style="margin:0 0 10px;">960종을 처음부터 하나씩 누르지 마세요. 아래 <strong>구현된 일반 도감 전체 채우기</strong>를 누른 뒤, <code>10종 도감</code> 탭에서 아직 못 채운 몇 마리만 체크 해제하면 1분 만에 세팅이 끝납니다. 모든 체크는 누르는 즉시 이 기기에 자동 저장됩니다.</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button type="button" class="btn primary sm" data-bulk-fill="dex">일반 도감(960종) 일괄 완료</button>
             <button type="button" class="btn sm" data-bulk-fill="mega">메가 도감(62종) 일괄 완료</button>
             <button type="button" class="btn sm" data-bulk-fill="gmax">거다이 도감(18종) 일괄 완료</button>
-            <button type="button" class="btn sm" id="goto-sync-setup-btn">GitHub 클라우드 연동 설정 →</button>
           </div>
         </div>
       </details>
@@ -1266,21 +1412,23 @@
 
     <!-- VIEW 2: 10종 전국도감 -->
     <section class="view-panel" id="view-dex">
-      <div class="page-header">
-        <div class="eyebrow">10-CATEGORY NATIONAL DEX</div>
-        <h1 class="folio-h1">전국 10종 통합 도감</h1>
-        <p class="folio-sub">미구현·미해금·교환불가 슬롯은 점선으로 자동 잠깁니다. <code>+포켓몬명</code>(예: <code>+알통몬</code>)으로 진화 가문을 묶어 볼 수 있습니다.</p>
+      <!-- Sticky Search & Region Bar so users never have to scroll back up to search! -->
+      <div class="sticky-toolbar">
+        <div class="search-row" style="margin-bottom:8px;">
+          <div class="search-input-wrap">
+            <input type="search" class="text-input" id="dex-search-input" placeholder="이름 · 번호 · +가문 검색" autocomplete="off" />
+            <button type="button" class="input-clear-x" id="dex-input-x" aria-label="검색어 지우기">×</button>
+          </div>
+          <button type="button" class="btn" id="dex-density-btn" title="카드/컴팩트 보기 전환">컴팩트</button>
+          <button type="button" class="btn" id="dex-filter-reset">초기화</button>
+        </div>
+        <div class="filter-scroll" id="region-filter-strip" style="margin-bottom:0;"></div>
       </div>
 
       <div class="control-panel">
-        <div class="search-row">
-          <input type="search" class="text-input" id="dex-search-input" placeholder="이름 · 번호(1-151) · 가문(+알통몬)" autocomplete="off" />
-          <button type="button" class="btn" id="dex-search-clear">초기화</button>
-        </div>
-        <div class="filter-scroll" id="region-filter-strip" style="margin-bottom:0;"></div>
-        <div class="filter-bar-2col">
+        <div class="filter-bar-3col">
           <select class="select-input" id="missing-cat-select" aria-label="빈칸 카테고리 필터">
-            <option value="all">상태: 전체 포켓몬 보기</option>
+            <option value="all">필터: 전체 포켓몬 보기</option>
             <option value="any_missing">1칸이라도 덜 찬 포켓몬만</option>
             <option value="miss_0">일반 도감 미등록만</option>
             <option value="miss_9">4별(100%) 미등록만</option>
@@ -1296,57 +1444,62 @@
             <option value="regional_only">해외·지역 한정 포켓몬만</option>
             <option value="completed_all">해금 슬롯 100% 졸업 종만</option>
           </select>
+          <select class="select-input" id="dex-sort-select" aria-label="정렬 기준">
+            <option value="num_asc">정렬: 도감번호순 (1→1025)</option>
+            <option value="num_desc">정렬: 최신 번호순 (1025→1)</option>
+            <option value="near_done">정렬: 졸업 임박순 (1~2칸 남음)</option>
+            <option value="most_miss">정렬: 빈칸 많은 순</option>
+          </select>
           <select class="select-input" id="release-filter-select" aria-label="구현 여부 필터">
-            <option value="released">미구현 포켓몬 숨기기 (960종)</option>
-            <option value="all">미구현 포함 전체 (1,025종)</option>
-            <option value="unreleased">미구현 포켓몬만 (65종)</option>
+            <option value="released">구현 종만 (960종)</option>
+            <option value="all">미구현 포함 (1,025종)</option>
+            <option value="unreleased">미구현만 (65종)</option>
           </select>
         </div>
       </div>
 
       <div class="dex-summary-bar">
         <span class="num-tab" id="dex-result-count">960종 표시 중</span>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn sm" id="dex-expand-all-btn">전체 펼치기</button>
           <button type="button" class="btn sm" id="filtered-region-fill-btn">현재 지방 일반도감 일괄채움</button>
         </div>
       </div>
 
       <div class="poke-grid" id="poke-grid"></div>
-      <div style="margin-top:16px;text-align:center;" id="dex-load-more-wrap">
+      <div id="dex-scroll-sentinel" style="height:8px;"></div>
+      <div style="margin-top:12px;text-align:center;" id="dex-load-more-wrap">
         <button type="button" class="btn" id="dex-load-more-btn">포켓몬 더 보기</button>
       </div>
     </section>
 
     <!-- VIEW 3: 리전폼 · 비비용 · 안농 · 코스튬 -->
     <section class="view-panel" id="view-forms">
-      <div class="page-header">
-        <div class="eyebrow">REGIONAL · MULTI-FORMS · COSTUMES</div>
-        <h1 class="folio-h1">리전폼 · 특수 폼 · 코스튬 도감</h1>
-        <p class="folio-sub">알로라·가라르·히스이·팔데아 리전폼 58종과 비비용·안농·얼루기·트리미앙 및 이벤트 코스튬을 개별 관리합니다.</p>
-      </div>
-
-      <div class="filter-scroll" id="forms-subtab-strip">
-        <button type="button" class="pill-btn active" data-form-tab="regional">리전폼 (58종)</button>
-        <button type="button" class="pill-btn" data-form-tab="vivillon">비비용 (18+2문양)</button>
-        <button type="button" class="pill-btn" data-form-tab="unown">안농 (28종)</button>
-        <button type="button" class="pill-btn" data-form-tab="multi">주요 다중 폼</button>
-        <button type="button" class="pill-btn" data-form-tab="costume">코스튬 · 이벤트</button>
+      <div class="sticky-toolbar">
+        <div class="search-row" style="margin-bottom:8px;">
+          <div class="search-input-wrap">
+            <input type="search" class="text-input" id="forms-search-input" placeholder="폼 · 비비용 지역 · 코스튬 검색" autocomplete="off" />
+            <button type="button" class="input-clear-x" id="forms-input-x" aria-label="폼 검색어 지우기">×</button>
+          </div>
+          <button type="button" class="btn" id="forms-only-missing-btn">미완성만</button>
+        </div>
+        <div class="filter-scroll" id="forms-subtab-strip" style="margin-bottom:0;">
+          <button type="button" class="pill-btn active" data-form-tab="regional">리전폼 (58종)</button>
+          <button type="button" class="pill-btn" data-form-tab="vivillon">비비용 (18+2문양)</button>
+          <button type="button" class="pill-btn" data-form-tab="unown">안농 (28종)</button>
+          <button type="button" class="pill-btn" data-form-tab="multi">주요 다중 폼</button>
+          <button type="button" class="pill-btn" data-form-tab="costume">코스튬 · 이벤트</button>
+        </div>
       </div>
 
       <div id="forms-content-area"></div>
     </section>
 
-    <!-- VIEW 4: 인게임 검색식 연구소 & 동기화 -->
+    <!-- VIEW 4: 인게임 검색식 연구소 & 백업 -->
     <section class="view-panel" id="view-tools">
-      <div class="page-header">
-        <div class="eyebrow">IN-GAME SEARCH LAB &amp; CLOUD SYNC</div>
-        <h1 class="folio-h1">미등록 진화·교환 검색식 &amp; 동기화</h1>
-        <p class="folio-sub">내 10종 도감 체크 상태와 진화 트리를 역산하여, 포켓몬 GO 박스 검색창에 바로 붙여넣을 맞춤 검색어를 자동 생성합니다.</p>
-      </div>
-
       <div class="section-head">
         <h2 class="section-h2">내 도감 연동 맞춤 미등록 · 정리 검색어</h2>
-        <span style="font-size:12px;color:var(--ink-muted);">체크 상태를 바꿀 때마다 번호 범위(예: 1-9)가 자동 압축 갱신됩니다</span>
+        <span style="font-size:12px;color:var(--ink-muted);">체크 상태를 바꿀 때마다 번호 범위(예: 1-9)가 즉시 자동 계산됩니다</span>
       </div>
       <div class="query-list" id="dynamic-queries-list"></div>
 
@@ -1357,42 +1510,51 @@
       <div class="query-list" id="preset-queries-list"></div>
 
       <div class="section-head">
-        <h2 class="section-h2">비공개 저장소(paja-a/pogo-dex) 동기화 &amp; 백업</h2>
+        <h2 class="section-h2">자동 저장 현황 · 파일 백업 · 기기 간 동기화(선택)</h2>
       </div>
       <div class="event-group">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
           <div>
-            <div style="font-size:15px;font-weight:700;" id="sync-status-heading">동기화 상태 확인 중</div>
-            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;" id="sync-status-detail">이 브라우저에는 모든 체크 내역이 즉시 자동 저장됩니다.</div>
+            <div style="font-size:15px;font-weight:700;" id="sync-status-heading">이 기기 브라우저 자동 저장 활성</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;" id="sync-status-detail">별도 로그인이나 연결 없이 모든 체크가 누르는 즉시 이 기기에 자동 저장됩니다.</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn sm" id="btn-pull-github">GitHub에서 불러오기</button>
-            <button type="button" class="btn primary sm" id="btn-push-github">지금 GitHub에 저장</button>
+            <button type="button" class="btn primary sm" id="btn-export-json">JSON 파일로 백업 받기</button>
+            <label class="btn sm" style="cursor:pointer;">
+              JSON 백업 복원
+              <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
+            </label>
           </div>
         </div>
 
-        <div class="prose" style="font-size:13px;background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-md);padding:10px 12px;margin-bottom:10px;">
-          <div><strong>관제탑 통합 토큰(<code>paja_master_pat_v1</code>) 자동 연동:</strong> 이미 관제탑에 등록한 토큰이 있으면 별도 입력 없이 공유됩니다.</div>
-          <div style="margin-top:4px;">폰·PC 양방향 자동 저장을 켜려면 GitHub Fine-grained PAT의 Repository access에 <strong><code>paja-a/pogo-dex</code></strong>를 추가하고 <strong><code>Contents: Read and write</code></strong> 권한을 켜주세요.</div>
-        </div>
+        <details class="folio-note" style="margin-bottom:10px;">
+          <summary>여러 기기(아이폰 ↔ PC) 자동 클라우드 동기화 연결하기 (선택 기능)</summary>
+          <div class="folio-note-body prose">
+            <div style="margin-bottom:8px;">한 기기에서만 쓰시면 연결하지 않으셔도 됩니다. 여러 기기 연동을 원하실 때만 GitHub Fine-grained PAT에 <strong><code>paja-a/pogo-dex</code></strong>(<code>Contents: Read and write</code>) 권한을 체크해 발급한 뒤 아래에 1회 등록하세요.</div>
+            <div class="search-row" style="margin-bottom:8px;">
+              <input type="password" class="text-input" id="pat-input" placeholder="github_pat_... (선택: pogo-dex 전용 토큰)" autocomplete="off" />
+              <button type="button" class="btn" id="btn-save-pat">토큰 연결</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn sm" id="btn-pull-github">클라우드에서 불러오기</button>
+              <button type="button" class="btn sm" id="btn-push-github">클라우드에 지금 백업</button>
+              <button type="button" class="btn sm" id="btn-clear-pat">토큰 연결 해제</button>
+            </div>
+          </div>
+        </details>
 
-        <div class="search-row" style="margin-bottom:12px;">
-          <input type="password" class="text-input" id="pat-input" placeholder="github_pat_... (마스터 토큰 등록·갱신)" autocomplete="off" />
-          <button type="button" class="btn" id="btn-save-pat">토큰 저장</button>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid var(--rule);">
-          <button type="button" class="btn sm" id="btn-export-json">체크 기록 JSON 백업 저장</button>
-          <label class="btn sm" style="cursor:pointer;">
-            JSON 백업 불러오기
-            <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
-          </label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--rule);">
           <button type="button" class="btn sm" data-bulk-fill="dex">일반 도감(960종) 전체 채움</button>
-          <button type="button" class="btn sm" id="btn-undo-bulk" style="display:none;">직전 일괄채움 되돌리기</button>
+          <button type="button" class="btn sm" data-bulk-fill="mega">메가 도감(62종) 전체 채움</button>
+          <button type="button" class="btn sm" data-bulk-fill="gmax">거다이 도감(18종) 전체 채움</button>
+          <button type="button" class="btn sm" id="btn-undo-bulk" style="display:none;">직전 변경 되돌리기</button>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" class="back-to-top" id="back-to-top-btn" aria-label="맨 위로 스크롤">↑ 맨 위로</button>
 
   <!-- Mobile 4-Tab Bottom Dock -->
   <nav class="mobile-dock" id="mobile-dock" aria-label="하단 메뉴">
@@ -1419,7 +1581,11 @@
     <div class="sheet-dialog" id="sheet-dialog"></div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Toast with Undo -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-undo-btn" id="toast-undo-btn" style="display:none;">되돌리기</button>
+  </div>
 
   <!-- Private-Safe Empty Snapshot Slot -->
   <script id="snapshot-b64" type="text/plain"></script>
@@ -1431,11 +1597,29 @@
     var REPO_OWNER = 'paja-a';
     var DATA_REPO = 'pogo-dex';
     var DATA_BRANCH = 'main';
-    var LS_MASTER_PAT = 'paja_master_pat_v1';
     var LS_APP_PAT = 'pogo_dex_pat_v1';
     var LS_STATE = 'pogo_master_dex_state_v1';
     var LS_UI = 'pogo_master_dex_ui_v1';
     var LS_EVENTS = 'pogo_master_events_cache_v1';
+
+    var VIEW_HEADERS = {
+      brief: {
+        h1: '이번 기간 집중 타겟 & 10종 현황',
+        sub: '진행·예정 이벤트 등장 포켓몬을 내 10종 도감 빈칸과 자동 대조해 지금 어떤 방식으로 파밍해야 하는지 띄워줍니다.'
+      },
+      dex: {
+        h1: '전국 10종 통합 도감',
+        sub: '체크하는 즉시 자동 저장되며 알람·검색식에 바로 반영됩니다. +포켓몬명(예: +알통몬)으로 진화 가문을 묶어 볼 수 있습니다.'
+      },
+      forms: {
+        h1: '리전폼 · 특수 폼 · 코스튬 도감',
+        sub: '알로라·가라르·히스이·팔데아 리전폼 58종과 비비용·안농·다중 폼 및 이벤트 코스튬을 개별 체크합니다.'
+      },
+      tools: {
+        h1: '미등록 진화·교환 검색식 & 백업',
+        sub: '내 10종 도감 체크 상태와 진화 트리를 역산하여, 포켓몬 GO 박스 검색창에 바로 붙여넣을 맞춤 검색어를 자동 생성합니다.'
+      }
+    };
 
     var CATS = [
       { idx: 0, bit: 1,   key: 'dex',      short: '일반',   full: '일반 도감' },
@@ -1606,8 +1790,10 @@
       notes: {}
     };
 
-    var undoSnapshot = null;
+    var undoState = null; // { checksJson, formChecksJson, label }
     var eventsData = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+    var currentFilteredTotal = 0;
+
     var ui = {
       view: 'brief',
       theme: 'paper',
@@ -1617,17 +1803,22 @@
       evFilter: 'urgent',
       region: '전체',
       missingCat: 'all',
+      sortBy: 'num_asc',
       releaseFilter: 'released',
+      compact: false,
       search: '',
       pageLimit: 60,
-      formTab: 'regional'
+      formTab: 'regional',
+      formSearch: '',
+      formOnlyMissing: false
     };
 
     var syncMeta = {
       sha: null,
       saving: false,
       readOnly: false,
-      lastSync: '',
+      lastSavedLocal: '',
+      lastSyncCloud: '',
       debounceTimer: null
     };
 
@@ -1645,22 +1836,48 @@
         .replace(/"/g, '&quot;');
     }
 
-    function showToast(msg) {
+    function scrollPageToTop() {
+      if (ui.theme === 'eink') window.scrollTo(0, 0);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function pushUndoSnapshot(label) {
+      undoState = {
+        checksJson: JSON.stringify(state.checks),
+        formChecksJson: JSON.stringify(state.formChecks),
+        label: label || '직전 변경'
+      };
+    }
+
+    function performUndo() {
+      if (!undoState) return;
+      state.checks = JSON.parse(undoState.checksJson);
+      state.formChecks = JSON.parse(undoState.formChecksJson);
+      undoState = null;
+      saveLocalAndQueueSync(false);
+      renderAll();
+      showToast('방금 변경을 되돌렸습니다', false);
+    }
+
+    function showToast(msg, allowUndo) {
       var el = document.getElementById('toast');
-      el.textContent = msg;
+      var msgEl = document.getElementById('toast-msg');
+      var undoBtn = document.getElementById('toast-undo-btn');
+      msgEl.textContent = msg;
+      undoBtn.style.display = (allowUndo && undoState) ? 'inline-flex' : 'none';
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      showToast._t = setTimeout(function() { el.classList.remove('show'); }, allowUndo ? 3600 : 2400);
     }
 
     function copyText(txt, label) {
       if (!txt) {
-        showToast('해당 조건의 대상 포켓몬이 없습니다 (모두 완료됨)');
+        showToast('해당 조건의 대상 포켓몬이 없습니다 (모두 완료됨)', false);
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(function() {
-          showToast(label || '검색식을 클립보드에 복사했습니다');
+          showToast(label || '검색식을 클립보드에 복사했습니다', false);
         }).catch(function() { fallbackCopy(txt, label); });
       } else {
         fallbackCopy(txt, label);
@@ -1676,7 +1893,7 @@
       ta.select();
       try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
-      showToast(label || '검색식을 클립보드에 복사했습니다');
+      showToast(label || '검색식을 클립보드에 복사했습니다', false);
     }
 
     function encodeUtf8Base64(str) {
@@ -1694,16 +1911,14 @@
       return new TextDecoder().decode(bytes);
     }
 
+    // Optional standalone GitHub PAT for multi-device sync (pogo-dex only)
     function ingestHashPat() {
       if (location.hash && location.hash.indexOf('pat=') !== -1) {
         var m = location.hash.match(/[#&]pat=([^&]+)/);
         if (m && m[1]) {
           var tok = decodeURIComponent(m[1]).trim();
           if (tok) {
-            try {
-              localStorage.setItem(LS_MASTER_PAT, tok);
-              localStorage.setItem(LS_APP_PAT, tok);
-            } catch (e) {}
+            try { localStorage.setItem(LS_APP_PAT, tok); } catch (e) {}
           }
           history.replaceState(null, '', location.pathname + location.search);
         }
@@ -1711,21 +1926,33 @@
     }
 
     function getPat() {
-      try {
-        return (localStorage.getItem(LS_MASTER_PAT) || localStorage.getItem(LS_APP_PAT) || '').trim();
-      } catch (e) { return ''; }
+      try { return (localStorage.getItem(LS_APP_PAT) || '').trim(); }
+      catch (e) { return ''; }
     }
 
     function setPat(tok) {
       var clean = String(tok || '').trim();
       try {
-        if (clean) {
-          localStorage.setItem(LS_MASTER_PAT, clean);
-          localStorage.setItem(LS_APP_PAT, clean);
-        } else {
-          localStorage.removeItem(LS_APP_PAT);
-        }
+        if (clean) localStorage.setItem(LS_APP_PAT, clean);
+        else localStorage.removeItem(LS_APP_PAT);
       } catch (e) {}
+    }
+
+    function countTotalCheckedSlots() {
+      var total = 0;
+      Object.keys(state.checks).forEach(function(k) {
+        var m = state.checks[k] || 0;
+        for (var b = 0; b < 10; b++) {
+          if (m & (1 << b)) total++;
+        }
+      });
+      Object.keys(state.formChecks).forEach(function(k) {
+        var m = state.formChecks[k] || 0;
+        for (var b = 0; b < 10; b++) {
+          if (m & (1 << b)) total++;
+        }
+      });
+      return total;
     }
 
     function loadLocal() {
@@ -1737,6 +1964,7 @@
           if (parsedUi.font) ui.font = parsedUi.font;
           if (parsedUi.fontSize) ui.fontSize = parsedUi.fontSize;
           if (parsedUi.lh) ui.lh = parsedUi.lh;
+          if (typeof parsedUi.compact === 'boolean') ui.compact = parsedUi.compact;
         }
       } catch (e) {}
 
@@ -1768,16 +1996,29 @@
       state.notes = ps.notes || {};
     }
 
-    function saveLocalAndQueueSync() {
+    function saveLocalAndQueueSync(flashPill) {
       state.updatedAt = new Date().toISOString();
+      syncMeta.lastSavedLocal = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       try {
         localStorage.setItem(LS_STATE, JSON.stringify(state));
       } catch (e) {}
+
+      if (flashPill !== false) {
+        var pill = document.getElementById('autosave-status-btn');
+        if (pill) {
+          pill.classList.add('just-saved');
+          clearTimeout(saveLocalAndQueueSync._ft);
+          saveLocalAndQueueSync._ft = setTimeout(function() {
+            pill.classList.remove('just-saved');
+          }, 1100);
+        }
+      }
+
       if (getPat()) {
         clearTimeout(syncMeta.debounceTimer);
         syncMeta.debounceTimer = setTimeout(function() {
           pushStateToGitHub(true);
-        }, 1600);
+        }, 1500);
       }
       updateSyncIndicators();
     }
@@ -1785,7 +2026,7 @@
     function saveUiPrefs() {
       try {
         localStorage.setItem(LS_UI, JSON.stringify({
-          theme: ui.theme, font: ui.font, fontSize: ui.fontSize, lh: ui.lh
+          theme: ui.theme, font: ui.font, fontSize: ui.fontSize, lh: ui.lh, compact: ui.compact
         }));
       } catch (e) {}
     }
@@ -1809,37 +2050,44 @@
       document.querySelectorAll('[data-set-lh]').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-set-lh') === String(ui.lh));
       });
+      var densBtn = document.getElementById('dex-density-btn');
+      if (densBtn) densBtn.textContent = ui.compact ? '카드형' : '컴팩트';
     }
 
     function updateSyncIndicators() {
       var pat = getPat();
-      var quickBtn = document.getElementById('quick-sync-btn');
+      var totalSlots = countTotalCheckedSlots();
+      var pill = document.getElementById('autosave-status-btn');
       var hEl = document.getElementById('sync-status-heading');
       var dEl = document.getElementById('sync-status-detail');
+
       if (!pat) {
-        quickBtn.textContent = '로컬 저장';
-        hEl.textContent = '기기 로컬 저장 모드 (토큰 미등록)';
-        dEl.textContent = '현재 브라우저에 안전하게 자동 저장 중입니다. 토큰을 연결하면 아이폰·PC 간 실시간 동기화됩니다.';
+        pill.textContent = totalSlots > 0 ? ('자동저장 ✓ ' + totalSlots) : '자동저장 ✓';
+        hEl.textContent = '이 기기 자동 저장 활성 (총 ' + totalSlots + '칸 기록됨)';
+        dEl.textContent = syncMeta.lastSavedLocal
+          ? ('방금(' + syncMeta.lastSavedLocal + ') 브라우저에 즉시 저장 완료 · 새로고침하거나 닫았다 열어도 그대로 유지됩니다.')
+          : '체크 버튼을 누르는 즉시 별도 저장 버튼 없이 이 브라우저에 자동 기록됩니다.';
         return;
       }
       if (syncMeta.saving) {
-        quickBtn.textContent = '동기화 중…';
-        hEl.textContent = 'GitHub 비공개 저장소에 저장 중…';
+        pill.textContent = '클라우드 저장중…';
+        hEl.textContent = 'GitHub 비공개 저장소에 백업 중…';
         return;
       }
       if (syncMeta.readOnly) {
-        quickBtn.textContent = '로컬+읽기';
-        hEl.textContent = '토큰 연결됨 (pogo-dex 쓰기 권한 필요)';
-        dEl.textContent = '이 기기에는 즉시 저장됩니다. Fine-grained PAT에 paja-a/pogo-dex (Contents: Read and write)를 추가하면 클라우드 자동 저장이 켜집니다.';
+        pill.textContent = '기기저장 ✓ ' + totalSlots;
+        hEl.textContent = '이 기기에는 저장됨 (클라우드 토큰 쓰기 권한 확인 필요)';
+        dEl.textContent = 'Fine-grained PAT에 paja-a/pogo-dex (Contents: Read and write) 권한을 켜면 클라우드에도 함께 저장됩니다.';
         return;
       }
-      quickBtn.textContent = '클라우드 연동';
-      hEl.textContent = 'paja-a/pogo-dex 클라우드 동기화 활성';
-      dEl.textContent = syncMeta.lastSync
-        ? ('마지막 동기화: ' + syncMeta.lastSync + ' · 체크 시 자동 백업됩니다.')
-        : '마스터 토큰(paja_master_pat_v1)이 감지되었습니다.';
+      pill.textContent = '동기화 ✓ ' + totalSlots;
+      hEl.textContent = '기기 자동 저장 + paja-a/pogo-dex 클라우드 동기화 활성';
+      dEl.textContent = syncMeta.lastSyncCloud
+        ? ('마지막 클라우드 백업: ' + syncMeta.lastSyncCloud + ' · 총 ' + totalSlots + '칸 기록됨')
+        : ('총 ' + totalSlots + '칸 기록됨 · 변경 시 클라우드에 자동 백업됩니다.');
     }
 
+    // Live ScrapedDuck Raid & Team GO Rocket Auto-Scanner
     var liveFeedEvents = [];
     var LS_LIVE_FEED = 'pogo_live_scrapedduck_v1';
 
@@ -1966,7 +2214,6 @@
                 if (!sid || seenRk[sid]) return;
                 var sp = SPECIES_MAP[sid];
                 if (!sp) return;
-                // Only surface in live Rocket alert if Shadow or Purified or Hundo is missing in its family!
                 var fam = CHAIN_MAP[sp.chain] || [sid];
                 var missShOrPu = fam.some(function(fid) {
                   var fsp = SPECIES_MAP[fid];
@@ -2002,17 +2249,17 @@
             localStorage.setItem(LS_LIVE_FEED, JSON.stringify({ ts: Date.now(), items: built }));
           } catch (e) {}
           if (ui.view === 'brief') renderBriefView();
-          if (manual) showToast('실시간 레이드·로켓단 라인업을 최신 상태로 갱신했습니다');
+          if (manual) showToast('실시간 레이드·로켓단 라인업을 최신 상태로 갱신했습니다', false);
         }
       } catch (err) {
-        if (manual) showToast('실시간 피드 연결 실패 (내장 일정으로 표시 중)');
+        if (manual) showToast('실시간 피드 연결 실패 (내장 일정으로 표시 중)', false);
       }
     }
 
     async function pullFromGitHub(silent) {
       var pat = getPat();
       if (!pat) {
-        if (!silent) showToast('먼저 GitHub 토큰을 입력해 주세요');
+        if (!silent) showToast('먼저 GitHub 토큰을 입력해 주세요', false);
         return;
       }
       var headers = {
@@ -2035,7 +2282,7 @@
         if (stRes.status === 401 || stRes.status === 403 || stRes.status === 404) {
           syncMeta.readOnly = true;
           updateSyncIndicators();
-          if (!silent) showToast('paja-a/pogo-dex 저장소 접근 권한을 PAT에 추가해 주세요');
+          if (!silent) showToast('paja-a/pogo-dex 저장소 접근 권한을 PAT에 추가해 주세요', false);
           return;
         }
         if (stRes.ok) {
@@ -2051,12 +2298,12 @@
             }
           }
           syncMeta.readOnly = false;
-          syncMeta.lastSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+          syncMeta.lastSyncCloud = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
           renderAll();
-          if (!silent) showToast('GitHub에서 최신 도감·이벤트 데이터를 불러왔습니다');
+          if (!silent) showToast('클라우드에서 최신 도감·이벤트 데이터를 불러왔습니다', false);
         }
       } catch (err) {
-        if (!silent) showToast('동기화 오류: 오프라인 또는 네트워크 확인 필요');
+        if (!silent) showToast('동기화 오류: 네트워크 확인 필요', false);
       }
       updateSyncIndicators();
     }
@@ -2064,7 +2311,7 @@
     async function pushStateToGitHub(silent) {
       var pat = getPat();
       if (!pat) {
-        if (!silent) showToast('먼저 GitHub 토큰을 입력해 주세요');
+        if (!silent) showToast('먼저 GitHub 토큰을 입력해 주세요', false);
         return;
       }
       syncMeta.saving = true;
@@ -2084,7 +2331,7 @@
           }
         }
         var payload = {
-          message: 'chore(dex): 웹앱 10종 올도감 체크 상태 자동 동기화',
+          message: 'chore(dex): 웹앱 10종 올도감 체크 상태 자동 백업',
           content: encodeUtf8Base64(JSON.stringify(state, null, 2)),
           branch: DATA_BRANCH
         };
@@ -2102,7 +2349,7 @@
           syncMeta.readOnly = true;
           syncMeta.saving = false;
           updateSyncIndicators();
-          if (!silent) showToast('토큰에 paja-a/pogo-dex Read & write 권한을 켜주세요');
+          if (!silent) showToast('토큰에 paja-a/pogo-dex Read & write 권한을 켜주세요', false);
           return;
         }
         if (putRes.status === 409) {
@@ -2116,11 +2363,11 @@
             syncMeta.sha = resJson.content.sha;
           }
           syncMeta.readOnly = false;
-          syncMeta.lastSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-          if (!silent) showToast('GitHub 비공개 저장소에 안전하게 저장했습니다');
+          syncMeta.lastSyncCloud = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+          if (!silent) showToast('클라우드 저장소에 안전하게 백업했습니다', false);
         }
       } catch (e) {
-        if (!silent) showToast('저장에 실패했습니다 (이 기기에는 저장됨)');
+        if (!silent) showToast('클라우드 저장 실패 (이 기기에는 정상 저장됨)', false);
       }
       syncMeta.saving = false;
       updateSyncIndicators();
@@ -2130,14 +2377,40 @@
       return state.checks[sid] || 0;
     }
 
-    function toggleSlot(sid, bit) {
+    function findCatByBit(bit) {
+      for (var i = 0; i < CATS.length; i++) {
+        if (CATS[i].bit === bit) return CATS[i];
+      }
+      return CATS[0];
+    }
+
+    function toggleSlot(sid, bit, showUndoToast) {
       var sp = SPECIES_MAP[sid];
       if (!sp || !(sp.mask & bit)) return;
+      pushUndoSnapshot(sp.ko);
       var cur = state.checks[sid] || 0;
-      var next = (cur & bit) ? (cur & ~bit) : (cur | bit);
+      var turningOn = !(cur & bit);
+      var next = turningOn ? (cur | bit) : (cur & ~bit);
       if (next === 0) delete state.checks[sid];
       else state.checks[sid] = next;
-      saveLocalAndQueueSync();
+      saveLocalAndQueueSync(true);
+      if (showUndoToast !== false) {
+        var cat = findCatByBit(bit);
+        showToast(pad4(sid) + ' ' + sp.ko + ' · ' + cat.short + (turningOn ? ' 저장 ✓' : ' 해제'), true);
+      }
+    }
+
+    function toggleAllSlotsForSpecies(sid, showUndoToast) {
+      var sp = SPECIES_MAP[sid];
+      if (!sp || !sp.mask) return;
+      pushUndoSnapshot(sp.ko + ' 전체');
+      var allOn = (getCheckMask(sid) & sp.mask) === sp.mask;
+      if (allOn) delete state.checks[sid];
+      else state.checks[sid] = sp.mask;
+      saveLocalAndQueueSync(true);
+      if (showUndoToast !== false) {
+        showToast(pad4(sid) + ' ' + sp.ko + (allOn ? ' 전체 해제' : ' 전체 완료 ✓'), true);
+      }
     }
 
     function getFormCheckMask(fkey) {
@@ -2146,11 +2419,15 @@
 
     function toggleFormSlot(fkey, bit, availMask) {
       if (!(availMask & bit)) return;
+      pushUndoSnapshot(fkey);
       var cur = state.formChecks[fkey] || 0;
-      var next = (cur & bit) ? (cur & ~bit) : (cur | bit);
+      var turningOn = !(cur & bit);
+      var next = turningOn ? (cur | bit) : (cur & ~bit);
       if (next === 0) delete state.formChecks[fkey];
       else state.formChecks[fkey] = next;
-      saveLocalAndQueueSync();
+      saveLocalAndQueueSync(true);
+      var cat = findCatByBit(bit);
+      showToast('폼/코스튬 · ' + cat.short + (turningOn ? ' 저장 ✓' : ' 해제'), true);
     }
 
     function compressNumbers(nums) {
@@ -2272,21 +2549,21 @@
           action: '메가 도감 미등록! 이번 메가 레이드 기간에 에너지 최소 1회분 모아서 메가 불 켜야 해요.'
         };
       }
-      if (ch.indexOf('그림자') !== -1) {
-        var needSh = (sp.mask & 128) && !(getCheckMask(baseNum) & 128);
-        var needPu = (sp.mask & 256) && !(getCheckMask(baseNum) & 256);
-        var needHu = !(getCheckMask(baseNum) & 512);
+      if (ch.indexOf('그림자') !== -1 || ch.indexOf('로켓단') !== -1) {
+        var needSh = mShadow.miss > 0;
+        var needPu = mPurified.miss > 0;
+        var needHu = mHundo.miss > 0;
         if (needSh || needPu || needHu) {
           var goals = [];
-          if (needSh) goals.push('그림자');
-          if (needPu) goals.push('정화');
-          if (needHu) goals.push('정화 4별(1/37)');
+          if (needSh) goals.push('그림자(' + mShadow.miss + ')');
+          if (needPu) goals.push('정화(' + mPurified.miss + ')');
+          if (needHu) goals.push(ch.indexOf('레이드') !== -1 ? '정화 4별(1/37)' : '정화 4별');
           return {
             done: false,
             priority: 1,
-            chipText: goals[0] + ' 타겟',
+            chipText: (needSh ? '그림자' : (needPu ? '정화' : '정화4별')) + ' 타겟',
             chipClass: 'urgent',
-            action: goals.join(' + ') + ' 빈칸! 그림자 레이드(최소 6/6/6, 13/13/13+ 정화 시 4별)로 집중해서 먹어야 해요.'
+            action: goals.join(' + ') + ' 빈칸! ' + ch + '에서 포획 후 진화·정화로 채워야 해요.'
           };
         }
       }
@@ -2351,7 +2628,6 @@
     }
 
     function renderBriefView() {
-      document.getElementById('season-eyebrow').textContent = eventsData.season || 'MASTER POKÉDEX BRIEFING';
       document.getElementById('patch-headline').textContent = eventsData.patchHeadline || '진행 중인 이벤트와 내 10종 도감 빈칸을 실시간 대조합니다.';
 
       var pinWrap = document.getElementById('pinned-targets-container');
@@ -2500,8 +2776,25 @@
       });
     }
 
+    function countSpeciesProgress(sp) {
+      var chk = getCheckMask(sp.id);
+      var done = 0, avail = 0;
+      for (var i = 0; i < CATS.length; i++) {
+        var bit = CATS[i].bit;
+        if (sp.mask & bit) {
+          avail++;
+          if (chk & bit) done++;
+        }
+      }
+      return { done: done, avail: avail, miss: avail - done };
+    }
+
     function renderDexView() {
       renderRegionPills();
+      document.getElementById('dex-input-x').classList.toggle('visible', ui.search.length > 0);
+      var gridEl = document.getElementById('poke-grid');
+      gridEl.classList.toggle('compact-mode', ui.compact);
+
       var list = [];
       CATALOG.species.forEach(function(r) {
         var sp = SPECIES_MAP[r[0]];
@@ -2529,22 +2822,40 @@
         list.push(sp);
       });
 
-      document.getElementById('dex-result-count').textContent = '총 ' + list.length + '종 검색됨';
+      if (ui.sortBy === 'num_desc') {
+        list.sort(function(a, b) { return b.id - a.id; });
+      } else if (ui.sortBy === 'near_done') {
+        list.sort(function(a, b) {
+          var pa = countSpeciesProgress(a), pb = countSpeciesProgress(b);
+          var ra = pa.miss === 0 ? 99 : pa.miss;
+          var rb = pb.miss === 0 ? 99 : pb.miss;
+          return (ra - rb) || (a.id - b.id);
+        });
+      } else if (ui.sortBy === 'most_miss') {
+        list.sort(function(a, b) {
+          var pa = countSpeciesProgress(a), pb = countSpeciesProgress(b);
+          return (pb.miss - pa.miss) || (a.id - b.id);
+        });
+      }
+
+      currentFilteredTotal = list.length;
+      var sliced = list.slice(0, ui.pageLimit);
+      document.getElementById('dex-result-count').textContent = '검색 ' + list.length + '종 중 ' + sliced.length + '종 표시';
       var regBtn = document.getElementById('filtered-region-fill-btn');
       regBtn.textContent = (ui.region === '전체' ? '전체' : ui.region) + ' 일반도감 일괄채움';
 
-      var sliced = list.slice(0, ui.pageLimit);
+      var expBtn = document.getElementById('dex-expand-all-btn');
+      expBtn.style.display = list.length > 60 ? 'inline-flex' : 'none';
+      expBtn.textContent = ui.pageLimit >= list.length ? '60종씩 접기' : '전체 한 번에 펼치기';
+
       var html = '';
       sliced.forEach(function(sp) {
         var chk = getCheckMask(sp.id);
-        var doneCnt = 0, availCnt = 0;
-        CATS.forEach(function(c) {
-          if (sp.mask & c.bit) {
-            availCnt++;
-            if (chk & c.bit) doneCnt++;
-          }
-        });
+        var prog = countSpeciesProgress(sp);
+        var doneCnt = prog.done, availCnt = prog.avail;
+        var allDone = availCnt > 0 && doneCnt === availCnt;
         var isPinned = state.pinnedTargets.indexOf(sp.id) !== -1;
+
         var chips = '<span class="chip">' + sp.region + ' · ' + sp.type + '</span>';
         sp.flags.forEach(function(fl) {
           var cl = fl.indexOf('해외') !== -1 ? 'warn' : '';
@@ -2573,7 +2884,8 @@
             '<span class="poke-no num-tab">' + pad4(sp.id) + '</span>' +
             '<div class="poke-title-wrap"><span class="poke-ko">' + escapeHtml(sp.ko) + '</span><span class="poke-en">' + escapeHtml(sp.en) + '</span></div>' +
             '<div class="poke-head-right">' +
-              '<span class="chip num-tab ' + (availCnt > 0 && doneCnt === availCnt ? 'ok' : '') + '">' + doneCnt + '/' + availCnt + '</span>' +
+              '<span class="chip num-tab ' + (allDone ? 'ok' : '') + '">' + doneCnt + '/' + availCnt + '</span>' +
+              (sp.mask !== 0 ? '<button type="button" class="btn sm ' + (allDone ? 'primary' : '') + '" data-card-all="' + sp.id + '" title="이 포켓몬 해금 슬롯 전체 체크/해제">전체</button>' : '') +
               '<button type="button" class="btn sm" data-open-family="' + sp.id + '">가문</button>' +
             '</div>' +
             '<div class="poke-details">' + chips + '</div>' +
@@ -2582,7 +2894,7 @@
         '</article>';
       });
 
-      document.getElementById('poke-grid').innerHTML = html || '<div class="event-group" style="grid-column:1/-1;"><p style="margin:0;font-size:14px;color:var(--ink-muted);">조건에 맞는 포켓몬이 없습니다.</p></div>';
+      gridEl.innerHTML = html || '<div class="event-group" style="grid-column:1/-1;"><p style="margin:0;font-size:14px;color:var(--ink-muted);">조건에 맞는 포켓몬이 없습니다.</p></div>';
       var moreWrap = document.getElementById('dex-load-more-wrap');
       if (list.length > ui.pageLimit) {
         moreWrap.style.display = 'block';
@@ -2595,22 +2907,61 @@
     var FORM_CATS_8 = [CATS[0], CATS[1], CATS[2], CATS[3], CATS[4], CATS[7], CATS[8], CATS[9]];
     var FORM_CATS_6 = [CATS[0], CATS[1], CATS[2], CATS[3], CATS[4], CATS[9]];
 
+    function formMatchesFilter(title, hint, fkey, availMask, catSubset) {
+      if (ui.formSearch) {
+        var q = ui.formSearch.trim().toLowerCase();
+        if (q && title.toLowerCase().indexOf(q) === -1 && String(hint || '').toLowerCase().indexOf(q) === -1) {
+          return false;
+        }
+      }
+      if (ui.formOnlyMissing) {
+        if (availMask === 0) return false;
+        var chk = getFormCheckMask(fkey);
+        var subMask = 0;
+        catSubset.forEach(function(c) { if (availMask & c.bit) subMask |= c.bit; });
+        if ((chk & subMask) === subMask) return false;
+      }
+      return true;
+    }
+
+    function toggleAllFormSlots(fkey, subMask) {
+      if (!subMask) return;
+      pushUndoSnapshot(fkey + ' 전체');
+      var cur = getFormCheckMask(fkey);
+      var allOn = (cur & subMask) === subMask;
+      var next = allOn ? (cur & ~subMask) : (cur | subMask);
+      if (next === 0) delete state.formChecks[fkey];
+      else state.formChecks[fkey] = next;
+      saveLocalAndQueueSync(true);
+      showToast(allOn ? '폼/코스튬 슬롯 전체 해제됨' : '폼/코스튬 해금 슬롯 전체 완료 ✓', true);
+    }
+
     function renderFormCard(fkey, numLabel, title, subHint, availMask, catSubset, extraBtnHtml) {
       var chk = getFormCheckMask(fkey);
       var slots = '';
       var cols = catSubset.length === 8 ? 4 : (catSubset.length === 6 ? 6 : 4);
+      var doneCnt = 0, availCnt = 0, subMask = 0;
       catSubset.forEach(function(c) {
         var av = !!(availMask & c.bit);
         var on = av && !!(chk & c.bit);
+        if (av) {
+          availCnt++;
+          subMask |= c.bit;
+          if (on) doneCnt++;
+        }
         slots += '<button type="button" class="slot-btn ' + (on ? 'checked' : '') + '" ' +
           (av ? ('data-ftoggle-key="' + escapeHtml(fkey) + '" data-ftoggle-bit="' + c.bit + '" data-ftoggle-mask="' + availMask + '"') : 'disabled') +
           '>' + c.short + '</button>';
       });
+      var allDone = availCnt > 0 && doneCnt === availCnt;
+      var rightControls = '<span class="chip num-tab ' + (allDone ? 'ok' : '') + '">' + doneCnt + '/' + availCnt + '</span>' +
+        (subMask ? '<button type="button" class="btn sm ' + (allDone ? 'primary' : '') + '" data-fcard-all="' + escapeHtml(fkey) + '" data-fcard-mask="' + subMask + '">전체</button>' : '') +
+        (extraBtnHtml || '');
       return '<article class="poke-card ' + (availMask === 0 ? 'unreleased' : '') + '">' +
         '<div class="poke-card-head">' +
           '<span class="poke-no num-tab">' + escapeHtml(numLabel) + '</span>' +
           '<div class="poke-title-wrap"><span class="poke-ko" style="font-size:16px;">' + escapeHtml(title) + '</span></div>' +
-          '<div class="poke-head-right">' + (extraBtnHtml || '') + '</div>' +
+          '<div class="poke-head-right">' + rightControls + '</div>' +
           (subHint ? '<div class="poke-details"><span class="chip">' + escapeHtml(subHint) + '</span></div>' : '') +
         '</div>' +
         '<div class="slot-matrix" style="grid-template-columns:repeat(' + (cols === 6 ? 3 : 4) + ',minmax(0,1fr));">' + slots + '</div>' +
@@ -2618,6 +2969,11 @@
     }
 
     function renderFormsView() {
+      document.getElementById('forms-input-x').classList.toggle('visible', ui.formSearch.length > 0);
+      var omBtn = document.getElementById('forms-only-missing-btn');
+      omBtn.classList.toggle('primary', ui.formOnlyMissing);
+      omBtn.textContent = ui.formOnlyMissing ? '미완성만 ✓' : '미완성만';
+
       document.querySelectorAll('[data-form-tab]').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-form-tab') === ui.formTab);
       });
@@ -2625,37 +2981,35 @@
       var tab = ui.formTab;
 
       if (tab === 'regional') {
-        var html = '<div class="poke-grid">';
+        var cards = '';
         CATALOG.regionalForms.forEach(function(rf) {
           var fkey = rf[0], bid = rf[1], ko = rf[2], rtag = rf[3], hasSh = rf[6];
           var mask = 1 | 2 | 4 | 8 | 16 | 512 | (hasSh ? (128 | 256) : 0);
-          html += renderFormCard(fkey, pad4(bid), ko, rtag + (hasSh ? ' · 그림자 해금' : ''), mask, FORM_CATS_8, '');
+          var hint = rtag + (hasSh ? ' · 그림자 해금' : '');
+          if (!formMatchesFilter(ko, hint, fkey, mask, FORM_CATS_8)) return;
+          cards += renderFormCard(fkey, pad4(bid), ko, hint, mask, FORM_CATS_8, '');
         });
-        html += '</div>';
-        box.innerHTML = html;
+        box.innerHTML = '<div class="poke-grid">' + (cards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 리전폼이 없습니다.</div>') + '</div>';
       } else if (tab === 'vivillon') {
-        var vDone = 0;
-        VIVILLON_LIST.forEach(function(v) { if (v[3] && (getFormCheckMask(v[0]) & 1)) vDone++; });
-        var vHtml = '<div class="dex-summary-bar"><span class="num-tab">해금 문양 등록: ' + vDone + ' / 18종 (팬시·몬스터볼 미해금)</span></div><div class="poke-grid">';
+        var vDone = 0, vCards = '';
         VIVILLON_LIST.forEach(function(v) {
+          if (v[3] && (getFormCheckMask(v[0]) & 1)) vDone++;
           var mask = v[3] ? (1 | 2 | 4 | 8 | 16 | 512) : 0;
-          vHtml += renderFormCard(v[0], '#0666', v[1], '엽서 지역: ' + v[2], mask, FORM_CATS_6, '');
+          var hint = '엽서 지역: ' + v[2];
+          if (!formMatchesFilter(v[1], hint, v[0], mask, FORM_CATS_6)) return;
+          vCards += renderFormCard(v[0], '#0666', v[1], hint, mask, FORM_CATS_6, '');
         });
-        vHtml += '</div>';
-        box.innerHTML = vHtml;
+        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">해금 문양 등록: ' + vDone + ' / 18종 (팬시·몬스터볼 미해금)</span></div><div class="poke-grid">' + (vCards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 비비용 문양이 없습니다.</div>') + '</div>';
       } else if (tab === 'unown') {
-        var uBase = 0, uShiny = 0;
-        UNOWN_CHARS.forEach(function(ch) {
-          var m = getFormCheckMask('unown-' + ch);
-          if (m & 1) uBase++;
-          if (m & 2) uShiny++;
-        });
-        var uHtml = '<div class="dex-summary-bar"><span class="num-tab">안농 일반: ' + uBase + ' / 28 · 이로치: ' + uShiny + ' / 28</span>' +
-          '<button type="button" class="btn sm" id="fill-all-unown-base">안농 일반 28종 전체 채움</button></div><div class="unown-grid">';
+        var uBase = 0, uShiny = 0, uCells = '';
         UNOWN_CHARS.forEach(function(ch) {
           var fk = 'unown-' + ch;
           var m = getFormCheckMask(fk);
-          uHtml += '<div class="unown-cell">' +
+          if (m & 1) uBase++;
+          if (m & 2) uShiny++;
+          if (ui.formSearch && ch.toLowerCase().indexOf(ui.formSearch.trim().toLowerCase()) === -1) return;
+          if (ui.formOnlyMissing && ((m & 3) === 3)) return;
+          uCells += '<div class="unown-cell">' +
             '<span class="unown-char">' + escapeHtml(ch) + '</span>' +
             '<div class="unown-toggles">' +
               '<button type="button" class="slot-btn ' + ((m & 1) ? 'checked' : '') + '" data-ftoggle-key="' + fk + '" data-ftoggle-bit="1" data-ftoggle-mask="3">일반</button>' +
@@ -2663,15 +3017,16 @@
             '</div>' +
           '</div>';
         });
-        uHtml += '</div>';
-        box.innerHTML = uHtml;
+        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">안농 일반: ' + uBase + ' / 28 · 이로치: ' + uShiny + ' / 28</span>' +
+          '<button type="button" class="btn sm" id="fill-all-unown-base">안농 일반 28종 전체 채움</button></div><div class="unown-grid">' + uCells + '</div>';
       } else if (tab === 'multi') {
-        var mHtml = '<div class="poke-grid">';
+        var mCards = '';
         MULTI_FORMS.forEach(function(mf) {
-          mHtml += renderFormCard(mf[0], pad4(mf[1]), mf[2], mf[3] + ' · ' + mf[4], mf[5], FORM_CATS_6, '');
+          var hint = mf[3] + ' · ' + mf[4];
+          if (!formMatchesFilter(mf[2], hint, mf[0], mf[5], FORM_CATS_6)) return;
+          mCards += renderFormCard(mf[0], pad4(mf[1]), mf[2], hint, mf[5], FORM_CATS_6, '');
         });
-        mHtml += '</div>';
-        box.innerHTML = mHtml;
+        box.innerHTML = '<div class="poke-grid">' + (mCards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 다중 폼이 없습니다.</div>') + '</div>';
       } else if (tab === 'costume') {
         var cHtml = '<div class="control-panel">' +
           '<div style="font-size:14px;font-weight:700;">+ 새 이벤트·코스튬 포켓몬 직접 추가</div>' +
@@ -2686,13 +3041,15 @@
         '</div><div class="poke-grid">';
 
         var allCostumes = state.customCostumes.concat(PRESET_COSTUMES);
+        var cCards = '';
         allCostumes.forEach(function(c) {
           var isCustom = c.key.indexOf('cust-') === 0;
+          var hint = c.note || '코스튬 도감';
+          if (!formMatchesFilter(c.name, hint, c.key, c.mask || 543, FORM_CATS_6)) return;
           var delBtn = isCustom ? ('<button type="button" class="btn sm" data-del-costume="' + escapeHtml(c.key) + '">삭제</button>') : '';
-          cHtml += renderFormCard(c.key, pad4(c.baseId || 25), c.name, c.note || '코스튬 도감', c.mask || 543, FORM_CATS_6, delBtn);
+          cCards += renderFormCard(c.key, pad4(c.baseId || 25), c.name, hint, c.mask || 543, FORM_CATS_6, delBtn);
         });
-        cHtml += '</div>';
-        box.innerHTML = cHtml;
+        box.innerHTML = cHtml + (cCards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 코스튬이 없습니다.</div>') + '</div>';
       }
     }
 
@@ -2892,7 +3249,7 @@
       });
       document.getElementById('preset-queries-list').innerHTML = pHtml;
 
-      document.getElementById('btn-undo-bulk').style.display = undoSnapshot ? 'inline-flex' : 'none';
+      document.getElementById('btn-undo-bulk').style.display = undoState ? 'inline-flex' : 'none';
       updateSyncIndicators();
     }
 
@@ -3000,7 +3357,7 @@
       var label = '일반 도감';
       if (catKey === 'mega') { bit = 64; label = '메가 도감'; }
       else if (catKey === 'gmax') { bit = 32; label = '거다이맥스 도감'; }
-      undoSnapshot = JSON.stringify(state.checks);
+      pushUndoSnapshot(label + ' 일괄 채움');
       var count = 0;
       CATALOG.species.forEach(function(r) {
         var sp = SPECIES_MAP[r[0]];
@@ -3013,13 +3370,21 @@
           }
         }
       });
-      saveLocalAndQueueSync();
+      saveLocalAndQueueSync(true);
       renderAll();
-      showToast((regionFilter && regionFilter !== '전체' ? regionFilter + ' ' : '') + label + ' ' + count + '칸을 일괄 완료했습니다 (없는 것만 해제하세요)');
+      showToast((regionFilter && regionFilter !== '전체' ? regionFilter + ' ' : '') + label + ' ' + count + '칸 일괄 완료 (자동저장됨)', true);
     }
 
     function switchView(v) {
+      if (ui.view === v) {
+        scrollPageToTop();
+        return;
+      }
       ui.view = v;
+      var hdr = VIEW_HEADERS[v] || VIEW_HEADERS.brief;
+      document.getElementById('main-page-h1').textContent = hdr.h1;
+      document.getElementById('main-page-sub').textContent = hdr.sub;
+
       document.querySelectorAll('.view-panel').forEach(function(p) {
         p.classList.toggle('active', p.id === 'view-' + v);
       });
@@ -3035,6 +3400,29 @@
       else if (ui.view === 'dex') renderDexView();
       else if (ui.view === 'forms') renderFormsView();
       else if (ui.view === 'tools') renderToolsView();
+      updateSyncIndicators();
+    }
+
+    // Back-to-top visibility on scroll
+    window.addEventListener('scroll', function() {
+      var scrolled = window.scrollY > 300;
+      var btn = document.getElementById('back-to-top-btn');
+      if (btn) btn.classList.toggle('visible', scrolled);
+      document.body.classList.toggle('is-scrolled', scrolled);
+    }, { passive: true });
+
+    // Infinite Scroll Observer for 10-Category Dex
+    if ('IntersectionObserver' in window) {
+      var sentinel = document.getElementById('dex-scroll-sentinel');
+      if (sentinel) {
+        var io = new IntersectionObserver(function(entries) {
+          if (entries[0] && entries[0].isIntersecting && ui.view === 'dex' && currentFilteredTotal > ui.pageLimit) {
+            ui.pageLimit += 60;
+            renderDexView();
+          }
+        }, { rootMargin: '280px' });
+        io.observe(sentinel);
+      }
     }
 
     document.addEventListener('click', function(e) {
@@ -3045,6 +3433,16 @@
       if (pop.classList.contains('open') && !pop.contains(t) && !aaBtn.contains(t)) {
         pop.classList.remove('open');
         aaBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      if (t.closest('#back-to-top-btn')) {
+        scrollPageToTop();
+        return;
+      }
+
+      if (t.closest('#toast-undo-btn') || t.closest('#btn-undo-bulk')) {
+        performUndo();
+        return;
       }
 
       var navBtn = t.closest('[data-nav]');
@@ -3058,10 +3456,10 @@
         return;
       }
 
-      if (t.closest('#quick-sync-btn') || t.closest('#goto-sync-setup-btn')) {
+      if (t.closest('#autosave-status-btn')) {
         switchView('tools');
         setTimeout(function() {
-          var el = document.getElementById('pat-input');
+          var el = document.getElementById('sync-status-heading');
           if (el) el.scrollIntoView({ behavior: 'auto', block: 'center' });
         }, 40);
         return;
@@ -3151,14 +3549,49 @@
         return;
       }
 
-      if (t.closest('#btn-undo-bulk')) {
-        if (undoSnapshot) {
-          state.checks = JSON.parse(undoSnapshot);
-          undoSnapshot = null;
-          saveLocalAndQueueSync();
-          renderAll();
-          showToast('직전 일괄 채우기를 되돌렸습니다');
-        }
+      if (t.closest('#dex-density-btn')) {
+        ui.compact = !ui.compact;
+        applyThemeAndTypography();
+        saveUiPrefs();
+        renderDexView();
+        return;
+      }
+
+      if (t.closest('#dex-expand-all-btn')) {
+        ui.pageLimit = ui.pageLimit >= currentFilteredTotal ? 60 : 1200;
+        renderDexView();
+        return;
+      }
+
+      if (t.closest('#dex-input-x')) {
+        ui.search = '';
+        ui.pageLimit = 60;
+        var inp = document.getElementById('dex-search-input');
+        inp.value = '';
+        inp.focus();
+        renderDexView();
+        return;
+      }
+
+      if (t.closest('#forms-input-x')) {
+        ui.formSearch = '';
+        var finp = document.getElementById('forms-search-input');
+        finp.value = '';
+        finp.focus();
+        renderFormsView();
+        return;
+      }
+
+      if (t.closest('#forms-only-missing-btn')) {
+        ui.formOnlyMissing = !ui.formOnlyMissing;
+        renderFormsView();
+        return;
+      }
+
+      var cardAllBtn = t.closest('[data-card-all]');
+      if (cardAllBtn) {
+        toggleAllSlotsForSpecies(parseInt(cardAllBtn.getAttribute('data-card-all'), 10), true);
+        renderDexView();
         return;
       }
 
@@ -3166,7 +3599,7 @@
       if (slotBtn) {
         var sid = parseInt(slotBtn.getAttribute('data-toggle-sid'), 10);
         var bit = parseInt(slotBtn.getAttribute('data-toggle-bit'), 10);
-        toggleSlot(sid, bit);
+        toggleSlot(sid, bit, true);
         renderDexView();
         return;
       }
@@ -3176,17 +3609,23 @@
         ui.region = regPill.getAttribute('data-reg-pill');
         ui.pageLimit = 60;
         renderDexView();
+        if (window.scrollY > 260) window.scrollTo(0, 0);
         return;
       }
 
-      if (t.closest('#dex-search-clear')) {
+      if (t.closest('#dex-filter-reset')) {
         ui.search = '';
         ui.missingCat = 'all';
+        ui.sortBy = 'num_asc';
+        ui.releaseFilter = 'released';
         ui.region = '전체';
         ui.pageLimit = 60;
         document.getElementById('dex-search-input').value = '';
         document.getElementById('missing-cat-select').value = 'all';
+        document.getElementById('dex-sort-select').value = 'num_asc';
+        document.getElementById('release-filter-select').value = 'released';
         renderDexView();
+        if (window.scrollY > 260) window.scrollTo(0, 0);
         return;
       }
 
@@ -3199,6 +3638,17 @@
       var fTab = t.closest('[data-form-tab]');
       if (fTab) {
         ui.formTab = fTab.getAttribute('data-form-tab');
+        renderFormsView();
+        if (window.scrollY > 260) window.scrollTo(0, 0);
+        return;
+      }
+
+      var fCardAll = t.closest('[data-fcard-all]');
+      if (fCardAll) {
+        toggleAllFormSlots(
+          fCardAll.getAttribute('data-fcard-all'),
+          parseInt(fCardAll.getAttribute('data-fcard-mask'), 10)
+        );
         renderFormsView();
         return;
       }
@@ -3215,13 +3665,14 @@
       }
 
       if (t.closest('#fill-all-unown-base')) {
+        pushUndoSnapshot('안농 일반 28종');
         UNOWN_CHARS.forEach(function(ch) {
           var fk = 'unown-' + ch;
           state.formChecks[fk] = (state.formChecks[fk] || 0) | 1;
         });
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         renderFormsView();
-        showToast('안농 28종 일반 도감을 모두 체크했습니다');
+        showToast('안농 28종 일반 도감을 모두 체크했습니다', true);
         return;
       }
 
@@ -3230,7 +3681,7 @@
         var cname = document.getElementById('new-costume-name').value.trim();
         var cnote = document.getElementById('new-costume-note').value.trim();
         if (!cname) {
-          showToast('코스튬 이름을 입력해 주세요');
+          showToast('코스튬 이름을 입력해 주세요', false);
           return;
         }
         var bid = parseInt(baseRaw, 10);
@@ -3242,9 +3693,9 @@
           note: cnote || '커스텀 코스튬',
           mask: 543
         });
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         renderFormsView();
-        showToast('새 코스튬 항목을 추가했습니다');
+        showToast('새 코스튬 항목을 추가했습니다', false);
         return;
       }
 
@@ -3253,9 +3704,9 @@
         var ckey = delCos.getAttribute('data-del-costume');
         state.customCostumes = state.customCostumes.filter(function(c) { return c.key !== ckey; });
         delete state.formChecks[ckey];
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         renderFormsView();
-        showToast('코스튬 항목을 삭제했습니다');
+        showToast('코스튬 항목을 삭제했습니다', false);
         return;
       }
 
@@ -3277,7 +3728,7 @@
         var epokes = document.getElementById('ev-add-pokes').value.trim();
         var ebonus = document.getElementById('ev-add-bonus').value.trim();
         if (!etitle || !epokes) {
-          showToast('이벤트명과 등장 포켓몬을 입력해 주세요');
+          showToast('이벤트명과 등장 포켓몬을 입력해 주세요', false);
           return;
         }
         var targs = [];
@@ -3291,7 +3742,7 @@
           }
         });
         if (!targs.length) {
-          showToast('인식된 포켓몬 이름/번호가 없습니다 (예: 케이시, 리오르, 483)');
+          showToast('인식된 포켓몬 이름/번호가 없습니다 (예: 케이시, 리오르, 483)', false);
           return;
         }
         state.customEvents.unshift({
@@ -3303,10 +3754,10 @@
           bonus: ebonus,
           targets: targs
         });
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         closeModal();
         renderBriefView();
-        showToast('이벤트 집중 타겟 알람에 추가했습니다');
+        showToast('이벤트 집중 타겟 알람에 추가했습니다', false);
         return;
       }
 
@@ -3314,9 +3765,9 @@
       if (delEv) {
         var eid = delEv.getAttribute('data-del-event');
         state.customEvents = state.customEvents.filter(function(ev) { return ev.id !== eid; });
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         renderBriefView();
-        showToast('커스텀 이벤트를 삭제했습니다');
+        showToast('커스텀 이벤트를 삭제했습니다', false);
         return;
       }
 
@@ -3331,7 +3782,7 @@
         var msid = parseInt(mSlot.getAttribute('data-modal-sid'), 10);
         var mbit = parseInt(mSlot.getAttribute('data-modal-bit'), 10);
         var anch = parseInt(mSlot.getAttribute('data-anchor-sid'), 10);
-        toggleSlot(msid, mbit);
+        toggleSlot(msid, mbit, true);
         openFamilyModal(anch);
         renderAll();
         return;
@@ -3341,14 +3792,9 @@
       if (spAll) {
         var targetSid = parseInt(spAll.getAttribute('data-species-all'), 10);
         var anch2 = parseInt(spAll.getAttribute('data-anchor-sid'), 10);
-        var tsp = SPECIES_MAP[targetSid];
-        if (tsp && tsp.mask) {
-          if ((getCheckMask(targetSid) & tsp.mask) === tsp.mask) delete state.checks[targetSid];
-          else state.checks[targetSid] = tsp.mask;
-          saveLocalAndQueueSync();
-          openFamilyModal(anch2);
-          renderAll();
-        }
+        toggleAllSlotsForSpecies(targetSid, true);
+        openFamilyModal(anch2);
+        renderAll();
         return;
       }
 
@@ -3357,6 +3803,7 @@
         var cid = parseInt(famSweep.getAttribute('data-fam-sweep-chain'), 10);
         var sbit = parseInt(famSweep.getAttribute('data-fam-sweep-bit'), 10);
         var fids = CHAIN_MAP[cid] || [];
+        pushUndoSnapshot('가문 일괄 체크');
         var allAlready = fids.every(function(fid) {
           var fsp = SPECIES_MAP[fid];
           return !(fsp.mask & sbit) || !!(getCheckMask(fid) & sbit);
@@ -3369,9 +3816,10 @@
           if (nxt === 0) delete state.checks[fid];
           else state.checks[fid] = nxt;
         });
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         openFamilyModal(fids[0]);
         renderAll();
+        showToast('가문 일괄 변경이 자동 저장되었습니다', true);
         return;
       }
 
@@ -3381,10 +3829,10 @@
         var idx = state.pinnedTargets.indexOf(psid);
         if (idx === -1) state.pinnedTargets.push(psid);
         else state.pinnedTargets.splice(idx, 1);
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         openFamilyModal(psid);
         renderAll();
-        showToast(idx === -1 ? '메인 화면 집중 타겟에 고정했습니다' : '집중 타겟 핀을 해제했습니다');
+        showToast(idx === -1 ? '메인 화면 집중 타겟에 고정했습니다' : '집중 타겟 핀을 해제했습니다', false);
         return;
       }
 
@@ -3402,9 +3850,9 @@
         var val = document.getElementById('modal-note-input').value.trim();
         if (val) state.notes[nsid] = val;
         else delete state.notes[nsid];
-        saveLocalAndQueueSync();
+        saveLocalAndQueueSync(true);
         renderAll();
-        showToast('메모를 저장했습니다');
+        showToast('메모를 저장했습니다', false);
         return;
       }
 
@@ -3427,7 +3875,7 @@
       if (t.closest('#btn-save-pat')) {
         var v = document.getElementById('pat-input').value.trim();
         if (!v) {
-          showToast('토큰 문자열(github_pat_...)을 입력해 주세요');
+          showToast('토큰 문자열(github_pat_...)을 입력해 주세요', false);
           return;
         }
         setPat(v);
@@ -3435,6 +3883,14 @@
         syncMeta.readOnly = false;
         updateSyncIndicators();
         pullFromGitHub(false);
+        return;
+      }
+
+      if (t.closest('#btn-clear-pat')) {
+        setPat('');
+        syncMeta.readOnly = false;
+        updateSyncIndicators();
+        showToast('클라우드 토큰 연결을 해제했습니다 (이 기기 기록은 그대로 유지됨)', false);
         return;
       }
 
@@ -3458,7 +3914,7 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('체크 기록 JSON 백업 파일을 저장했습니다');
+        showToast('체크 기록 JSON 백업 파일을 저장했습니다', false);
         return;
       }
     });
@@ -3469,8 +3925,19 @@
       renderDexView();
     });
 
+    document.getElementById('forms-search-input').addEventListener('input', function(e) {
+      ui.formSearch = e.target.value;
+      renderFormsView();
+    });
+
     document.getElementById('missing-cat-select').addEventListener('change', function(e) {
       ui.missingCat = e.target.value;
+      ui.pageLimit = 60;
+      renderDexView();
+    });
+
+    document.getElementById('dex-sort-select').addEventListener('change', function(e) {
+      ui.sortBy = e.target.value;
       ui.pageLimit = 60;
       renderDexView();
     });
@@ -3488,12 +3955,13 @@
       reader.onload = function(ev) {
         try {
           var obj = JSON.parse(ev.target.result);
+          pushUndoSnapshot('백업 복원 전 상태');
           mergeLoadedState(obj);
-          saveLocalAndQueueSync();
+          saveLocalAndQueueSync(true);
           renderAll();
-          showToast('JSON 백업 데이터를 복원했습니다');
+          showToast('JSON 백업 데이터를 복원했습니다', true);
         } catch (err) {
-          showToast('올바른 JSON 백업 파일이 아닙니다');
+          showToast('올바른 JSON 백업 파일이 아닙니다', false);
         }
       };
       reader.readAsText(file);
@@ -3504,6 +3972,14 @@
       if (e.key === 'Escape') {
         closeModal();
         document.getElementById('aa-popover').classList.remove('open');
+      } else if (e.key === '/' && document.activeElement && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+        if (ui.view === 'dex') {
+          e.preventDefault();
+          document.getElementById('dex-search-input').focus();
+        } else if (ui.view === 'forms') {
+          e.preventDefault();
+          document.getElementById('forms-search-input').focus();
+        }
       }
     });
 
