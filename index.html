@@ -8,9 +8,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>올도감 노트 · Pokémon GO 10종 도감 트래커</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="apple-mobile-web-app-title" content="올도감 노트" />
+  <link rel="manifest" href="./manifest.webmanifest?v=3" />
+  <link rel="shortcut icon" href="./favicon.ico?v=3" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
+  <link rel="icon" href="./icon.svg?v=3" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="올도감 노트" />
+  <meta property="og:title" content="올도감 노트 · Pokémon GO 10종 도감 트래커" />
+  <meta property="og:description" content="일반·이로치·반짝·XXL·XXS·거다이·메가·그림자·정화·4별 통합 체크리스트, 실시간 이벤트 집중 알람 및 미등록 검색식 생성기" />
+  <meta property="og:url" content="https://paja-a.github.io/pogo-app/" />
+  <meta property="og:image" content="https://paja-a.github.io/pogo-app/og-image.jpg?v=3" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="올도감 노트 · Pokémon GO 10종 도감 트래커" />
+  <meta name="twitter:image" content="https://paja-a.github.io/pogo-app/og-image.jpg?v=3" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -190,7 +205,7 @@
 
     .brand-group {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
       min-width: 0;
     }
@@ -206,6 +221,22 @@
       border: 0;
       padding: 0;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--rule-strong);
+      flex-shrink: 0;
+      display: block;
+    }
+    body[data-theme="eink"] .brand-logo {
+      filter: grayscale(1) contrast(1.45);
+      border: 1.25px solid #000000;
     }
 
     .brand-sub {
@@ -1315,7 +1346,10 @@
 <body data-theme="paper" data-font="sans">
   <header class="masthead" id="masthead">
     <div class="brand-group">
-      <button type="button" class="brand-mark" id="brand-home-btn">올도감 노트</button>
+      <button type="button" class="brand-mark" id="brand-home-btn">
+        <img src="./icon-192.png?v=3" alt="" class="brand-logo" width="26" height="26" />
+        <span>올도감 노트</span>
+      </button>
       <span class="brand-sub">Pokémon GO · 10종 통합 도감</span>
     </div>
     <nav class="top-nav" aria-label="주요 화면">
@@ -1510,25 +1544,29 @@
       <div class="query-list" id="preset-queries-list"></div>
 
       <div class="section-head">
-        <h2 class="section-h2">자동 저장 현황 · 파일 백업 · 기기 간 동기화(선택)</h2>
+        <h2 class="section-h2">자동 저장 현황 · 무토큰 기기 옮기기 · 백업</h2>
       </div>
       <div class="event-group">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="min-width:220px;flex:1;">
             <div style="font-size:15px;font-weight:700;" id="sync-status-heading">이 기기 브라우저 자동 저장 활성</div>
-            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;" id="sync-status-detail">별도 로그인이나 연결 없이 모든 체크가 누르는 즉시 이 기기에 자동 저장됩니다.</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:3px;" id="sync-status-detail">별도 로그인·토큰 없이 모든 체크가 누르는 즉시 이 기기에 자동 저장됩니다.</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn primary sm" id="btn-export-json">JSON 파일로 백업 받기</button>
+            <button type="button" class="btn primary sm" id="btn-copy-sync-link">무토큰 기기 전송 링크 복사 (카톡·에어드롭)</button>
+            <button type="button" class="btn sm" id="btn-export-json">JSON 파일 백업</button>
             <label class="btn sm" style="cursor:pointer;">
-              JSON 백업 복원
+              JSON 복원
               <input type="file" id="input-import-json" accept="application/json" style="display:none;" />
             </label>
           </div>
         </div>
+        <div style="font-size:12.5px;color:var(--ink-muted);background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:10px;">
+          <strong>토큰 없이 폰 ↔ PC 옮기는 법:</strong> 위 <strong>무토큰 기기 전송 링크 복사</strong>를 눌러 카카오톡 나에게 보내기나 에어드롭으로 다른 기기에서 열면 체크 상태가 1초 만에 그대로 옮겨집니다.
+        </div>
 
         <details class="folio-note" style="margin-bottom:10px;">
-          <summary>여러 기기(아이폰 ↔ PC) 자동 클라우드 동기화 연결하기 (선택 기능)</summary>
+          <summary>고급 선택 기능: GitHub 토큰 자동 클라우드 동기화 (원하실 때만)</summary>
           <div class="folio-note-body prose">
             <div style="margin-bottom:8px;">한 기기에서만 쓰시면 연결하지 않으셔도 됩니다. 여러 기기 연동을 원하실 때만 GitHub Fine-grained PAT에 <strong><code>paja-a/pogo-dex</code></strong>(<code>Contents: Read and write</code>) 권한을 체크해 발급한 뒤 아래에 1회 등록하세요.</div>
             <div class="search-row" style="margin-bottom:8px;">
@@ -3925,6 +3963,15 @@
         return;
       }
 
+      if (t.closest('#btn-copy-sync-link')) {
+        buildZeroTokenSyncUrl().then(function(syncUrl) {
+          copyText(syncUrl, '무토큰 전송 링크 복사 완료! 카톡·에어드롭으로 다른 기기에서 여세요');
+        }).catch(function() {
+          showToast('링크 생성 실패 — JSON 파일 백업을 이용해 주세요', false);
+        });
+        return;
+      }
+
       if (t.closest('#btn-export-json')) {
         var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         var url = URL.createObjectURL(blob);
@@ -3938,6 +3985,97 @@
         showToast('체크 기록 JSON 백업 파일을 저장했습니다', false);
         return;
       }
+    });
+
+    function bytesToB64Url(bytes) {
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function b64UrlToBytes(b64u) {
+      var b64 = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function buildZeroTokenSyncUrl() {
+      var u16 = new Uint16Array(1026);
+      for (var i = 1; i <= 1025; i++) u16[i] = state.checks[i] || 0;
+      var headBytes = new Uint8Array(u16.buffer);
+      var metaJson = JSON.stringify({
+        f: state.formChecks,
+        c: state.customCostumes,
+        e: state.customEvents,
+        p: state.pinnedTargets,
+        n: state.notes
+      });
+      var tailBytes = new TextEncoder().encode(metaJson);
+      var raw = new Uint8Array(headBytes.length + tailBytes.length);
+      raw.set(headBytes, 0);
+      raw.set(tailBytes, headBytes.length);
+
+      var baseHref = location.origin + location.pathname;
+      if (typeof CompressionStream !== 'undefined') {
+        var cs = new CompressionStream('deflate-raw');
+        var writer = cs.writable.getWriter();
+        writer.write(raw);
+        writer.close();
+        var compBuf = await new Response(cs.readable).arrayBuffer();
+        return baseHref + '#sync=v1.' + bytesToB64Url(new Uint8Array(compBuf));
+      }
+      return baseHref + '#sync=v0.' + bytesToB64Url(raw);
+    }
+
+    async function ingestHashSync() {
+      if (!location.hash || location.hash.indexOf('sync=') === -1) return;
+      var m = location.hash.match(/[#&]sync=(v[01]\.[A-Za-z0-9_-]+)/);
+      if (!m || !m[1]) return;
+      var payload = m[1];
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        var ver = payload.slice(0, 2);
+        var enc = b64UrlToBytes(payload.slice(3));
+        var raw;
+        if (ver === 'v1' && typeof DecompressionStream !== 'undefined') {
+          var ds = new DecompressionStream('deflate-raw');
+          var writer = ds.writable.getWriter();
+          writer.write(enc);
+          writer.close();
+          var decBuf = await new Response(ds.readable).arrayBuffer();
+          raw = new Uint8Array(decBuf);
+        } else {
+          raw = enc;
+        }
+        if (raw.length < 2052) return;
+        pushUndoSnapshot('링크 가져오기 전 상태');
+        var headBuf = raw.slice(0, 2052).buffer;
+        var u16 = new Uint16Array(headBuf);
+        var nextChecks = {};
+        for (var i = 1; i <= 1025; i++) {
+          if (u16[i]) nextChecks[i] = u16[i] & 1023;
+        }
+        var metaStr = new TextDecoder().decode(raw.slice(2052));
+        var meta = metaStr ? JSON.parse(metaStr) : {};
+        state.checks = nextChecks;
+        state.formChecks = meta.f || {};
+        state.customCostumes = Array.isArray(meta.c) ? meta.c : [];
+        state.customEvents = Array.isArray(meta.e) ? meta.e : [];
+        state.pinnedTargets = Array.isArray(meta.p) ? meta.p : [];
+        state.notes = meta.n || {};
+        saveLocalAndQueueSync(true);
+        renderAll();
+        showToast('다른 기기 기록(' + countTotalCheckedSlots() + '칸)을 옮겨왔습니다 ✓', true);
+      } catch (err) {
+        showToast('전송 링크 해석 실패 — 다시 복사해 주세요', false);
+      }
+    }
+
+    window.addEventListener('hashchange', function() {
+      ingestHashSync();
     });
 
     document.getElementById('dex-search-input').addEventListener('input', function(e) {
@@ -4013,6 +4151,7 @@
     applyThemeAndTypography();
     updateSyncIndicators();
     renderAll();
+    ingestHashSync();
     fetchLiveScrapedDuck(false);
     if (getPat()) {
       pullFromGitHub(true);
