@@ -1714,7 +1714,7 @@
           <button type="button" class="btn" id="forms-only-missing-btn">미완성만</button>
         </div>
         <div class="filter-scroll" id="forms-subtab-strip" style="margin-bottom:6px;">
-          <button type="button" class="pill-btn active" data-form-tab="regional">리전폼 (58종)</button>
+          <button type="button" class="pill-btn active" data-form-tab="regional">리전폼 (58종·2칸)</button>
           <button type="button" class="pill-btn" data-form-tab="vivillon">비비용 (18+2문양)</button>
           <button type="button" class="pill-btn" data-form-tab="unown">안농 (28종·6칸)</button>
           <button type="button" class="pill-btn" data-form-tab="multi">주요 다중 폼 (184종)</button>
@@ -2230,6 +2230,8 @@
 
     var FORM_KEY_TO_BASE_ID = {};
     var ROLLUP_FORM_KEYS = {};
+    // 인게임 도감의 리전폼 화면은 일반·색이 다른 2칸만 기록한다.
+    var REGIONAL_FORM_MASK = 1 | 2;
     var SPECIES_SUBFORMS_MAP = {};
 
     (function initSubformRegistry() {
@@ -2285,9 +2287,9 @@
 
       var regBySid = {};
       (CATALOG.regionalForms || []).forEach(function(rf) {
-        var fkey = rf[0], bid = rf[1], hasSh = rf[6];
+        var fkey = rf[0], bid = rf[1];
         FORM_KEY_TO_BASE_ID[fkey] = bid;
-        var mask = 543 | (hasSh ? (128 | 256) : 0);
+        var mask = REGIONAL_FORM_MASK;
         if (!regBySid[bid]) regBySid[bid] = [];
         regBySid[bid].push({ key: fkey, mask: mask });
       });
@@ -3799,7 +3801,7 @@
       }
     }
 
-    var FORM_CATS_8 = [CATS[0], CATS[1], CATS[2], CATS[3], CATS[4], CATS[7], CATS[8], CATS[9]];
+    var FORM_CATS_REGIONAL = [CATS[0], CATS[1]];
     var FORM_CATS_6 = [CATS[0], CATS[1], CATS[2], CATS[3], CATS[4], CATS[9]];
 
     function formMatchesFilter(title, hint, fkey, availMask, catSubset) {
@@ -4008,6 +4010,7 @@
       });
       document.querySelectorAll('[data-form-missbit]').forEach(function(b) {
         b.classList.toggle('active', parseInt(b.getAttribute('data-form-missbit'), 10) === (ui.formMissingBit || 0));
+        b.style.display = (tab === 'regional' && parseInt(b.getAttribute('data-form-missbit'), 10) > 2) ? 'none' : '';
       });
       var box = document.getElementById('forms-content-area');
       var hasJump = !!(ui.formJumpSids && ui.formJumpSids.length && (tab === 'multi' || tab === 'regional'));
@@ -4020,21 +4023,20 @@
       var emptyResetBtn = ' <button type="button" class="btn sm" id="forms-empty-reset-btn" style="margin-left:8px;">필터 초기화</button>';
 
       if (tab === 'regional') {
-        var rBaseDone = 0, rShinyDone = 0, rHundoDone = 0, rTotal = CATALOG.regionalForms.length, cards = '';
+        var rBaseDone = 0, rShinyDone = 0, rTotal = CATALOG.regionalForms.length, cards = '';
         CATALOG.regionalForms.forEach(function(rf) {
           var fkey = rf[0], bid = rf[1], ko = rf[2], rtag = rf[3], hasSh = rf[6];
           var rm = getFormCheckMask(fkey);
           if (rm & 1) rBaseDone++;
           if (rm & 2) rShinyDone++;
-          if (rm & 512) rHundoDone++;
           if (hasJump && ui.formJumpSids.indexOf(bid) === -1) return;
-          var mask = 1 | 2 | 4 | 8 | 16 | 512 | (hasSh ? (128 | 256) : 0);
+          var mask = REGIONAL_FORM_MASK;
           var hint = rtag + (hasSh ? ' · 그림자 해금' : '');
-          if (!formMatchesFilter(ko + ' ' + pad4(bid), hint, fkey, mask, FORM_CATS_8)) return;
-          cards += renderFormCard(fkey, pad4(bid), ko, hint, mask, FORM_CATS_8, '', getRegionalIconFile(fkey, bid));
+          if (!formMatchesFilter(ko + ' ' + pad4(bid), hint, fkey, mask, FORM_CATS_REGIONAL)) return;
+          cards += renderFormCard(fkey, pad4(bid), ko, hint, mask, FORM_CATS_REGIONAL, '', getRegionalIconFile(fkey, bid));
         });
         box.innerHTML = jumpBanner +
-          '<div class="dex-summary-bar"><span class="num-tab">리전폼 일반: <strong>' + rBaseDone + ' / ' + rTotal + '</strong> · 이로치: ' + rShinyDone + ' · 4별: ' + rHundoDone + '</span>' +
+          '<div class="dex-summary-bar"><span class="num-tab">리전폼 일반: <strong>' + rBaseDone + ' / ' + rTotal + '</strong> · 이로치: ' + rShinyDone + ' / ' + rTotal + '</span>' +
           '<button type="button" class="btn sm" id="fill-all-regional-base">리전폼 58종 일반 일괄채움</button></div>' +
           '<div class="poke-grid">' + (cards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 리전폼이 없습니다.' + emptyResetBtn + '</div>') + '</div>';
       } else if (tab === 'vivillon') {
