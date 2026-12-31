@@ -1070,6 +1070,37 @@
       font-size: 11px;
     }
 
+    .subform-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: var(--r-sm);
+      border: 1px dashed var(--rule-strong);
+      background: var(--elevated);
+      font-size: 11.5px;
+      color: var(--ink-body);
+      line-height: 1.35;
+    }
+    .subform-bar.all-done {
+      border-style: solid;
+      border-color: var(--ok);
+    }
+    .poke-grid.compact-mode .subform-bar {
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    body[data-theme="eink"] .subform-bar {
+      background: #FFFFFF;
+      border: 1.25px dashed #000000;
+      color: #000000;
+    }
+    body[data-theme="eink"] .subform-bar.all-done {
+      border-style: solid;
+    }
+
     /* Visual Sprite Thumbnails for Costumes & Forms */
     .form-head-with-thumb {
       display: flex;
@@ -1104,6 +1135,10 @@
     .form-thumb.thumb-zoom-sm {
       transform: scale(1.42);
       transform-origin: 54% 66%;
+    }
+    .form-thumb.thumb-zoom-unown {
+      transform: scale(1.75);
+      transform-origin: 50% 52%;
     }
     .unown-thumb {
       width: 44px;
@@ -1623,6 +1658,7 @@
             <option value="reverse_any_fam">★ 전체 항목 상위만 등록 · 앞단계 누락 가문</option>
             <option value="dual_mega_only">메가 X·Y 2종 분할 포켓몬만 (#6·#26·#150)</option>
             <option value="random_evo_only">★ 랜덤·진품(1%)·분기 진화 주의 포켓몬만</option>
+            <option value="subform_gap_only">★ 세부폼 미완성 종 (안농 알파벳·비비용·얼루기·다중폼)</option>
             <option value="any_missing">1칸이라도 덜 찬 포켓몬만</option>
             <option value="miss_0">일반 도감 미등록만</option>
             <option value="miss_9">4별(100%) 미등록만</option>
@@ -1672,17 +1708,26 @@
       <div class="sticky-toolbar">
         <div class="search-row" style="margin-bottom:8px;">
           <div class="search-input-wrap">
-            <input type="search" class="text-input" id="forms-search-input" placeholder="폼 · 비비용 지역 · 코스튬 검색" autocomplete="off" />
+            <input type="search" class="text-input" id="forms-search-input" placeholder="폼 · 알파벳 · 비비용 지역 · 코스튬 검색" autocomplete="off" />
             <button type="button" class="input-clear-x" id="forms-input-x" aria-label="폼 검색어 지우기">×</button>
           </div>
           <button type="button" class="btn" id="forms-only-missing-btn">미완성만</button>
         </div>
-        <div class="filter-scroll" id="forms-subtab-strip" style="margin-bottom:0;">
+        <div class="filter-scroll" id="forms-subtab-strip" style="margin-bottom:6px;">
           <button type="button" class="pill-btn active" data-form-tab="regional">리전폼 (58종)</button>
           <button type="button" class="pill-btn" data-form-tab="vivillon">비비용 (18+2문양)</button>
-          <button type="button" class="pill-btn" data-form-tab="unown">안농 (28종)</button>
+          <button type="button" class="pill-btn" data-form-tab="unown">안농 (28종·6칸)</button>
           <button type="button" class="pill-btn" data-form-tab="multi">주요 다중 폼</button>
           <button type="button" class="pill-btn" data-form-tab="costume">코스튬 · 이벤트 (334종)</button>
+        </div>
+        <div class="filter-scroll" id="forms-missing-bit-strip" style="margin-bottom:0;">
+          <button type="button" class="pill-btn active" data-form-missbit="0">전체 항목</button>
+          <button type="button" class="pill-btn" data-form-missbit="1">일반 미등록</button>
+          <button type="button" class="pill-btn" data-form-missbit="2">이로치 미등록</button>
+          <button type="button" class="pill-btn" data-form-missbit="512">4별 미등록</button>
+          <button type="button" class="pill-btn" data-form-missbit="4">반짝 미등록</button>
+          <button type="button" class="pill-btn" data-form-missbit="8">XXL 미등록</button>
+          <button type="button" class="pill-btn" data-form-missbit="16">XXS 미등록</button>
         </div>
       </div>
 
@@ -2072,6 +2117,82 @@
       DESCENDANTS[r[0]] = collectDesc(r[0]);
     });
 
+    var FORM_KEY_TO_BASE_ID = {};
+    var SPECIES_SUBFORMS_MAP = {};
+
+    (function initSubformRegistry() {
+      UNOWN_CHARS.forEach(function(ch) {
+        var fk = 'unown-' + ch;
+        FORM_KEY_TO_BASE_ID[fk] = 201;
+      });
+      SPECIES_SUBFORMS_MAP[201] = {
+        tab: 'unown',
+        search: '',
+        label: '알파벳 28폼',
+        btnLabel: '알파벳별 체크 ↗',
+        items: UNOWN_CHARS.map(function(ch) { return { key: 'unown-' + ch, mask: 543 }; })
+      };
+
+      var vivItems = [];
+      VIVILLON_LIST.forEach(function(v) {
+        FORM_KEY_TO_BASE_ID[v[0]] = 666;
+        if (v[3]) vivItems.push({ key: v[0], mask: 543 });
+      });
+      SPECIES_SUBFORMS_MAP[666] = {
+        tab: 'vivillon',
+        search: '',
+        label: '해금 18문양',
+        btnLabel: '문양별 체크 ↗',
+        items: vivItems
+      };
+
+      var multiBySid = {};
+      MULTI_FORMS.forEach(function(mf) {
+        var fkey = mf[0], bid = mf[1], mask = mf[5];
+        FORM_KEY_TO_BASE_ID[fkey] = bid;
+        if (!mask) return;
+        if (!multiBySid[bid]) multiBySid[bid] = [];
+        multiBySid[bid].push({ key: fkey, mask: mask });
+      });
+      Object.keys(multiBySid).forEach(function(sidStr) {
+        var bid = parseInt(sidStr, 10);
+        var arr = multiBySid[bid];
+        SPECIES_SUBFORMS_MAP[bid] = {
+          tab: 'multi',
+          search: SPECIES_MAP[bid] ? SPECIES_MAP[bid].ko : pad4(bid),
+          label: (bid === 327 ? '무늬 ' : (bid === 676 ? '컷 ' : '세부 ')) + arr.length + '폼',
+          btnLabel: '폼별 체크 ↗',
+          items: arr
+        };
+      });
+
+      var regBySid = {};
+      (CATALOG.regionalForms || []).forEach(function(rf) {
+        var fkey = rf[0], bid = rf[1], hasSh = rf[6];
+        FORM_KEY_TO_BASE_ID[fkey] = bid;
+        var mask = 543 | (hasSh ? (128 | 256) : 0);
+        if (!regBySid[bid]) regBySid[bid] = [];
+        regBySid[bid].push({ key: fkey, mask: mask });
+      });
+      Object.keys(regBySid).forEach(function(sidStr) {
+        var bid = parseInt(sidStr, 10);
+        var arr = regBySid[bid];
+        if (!SPECIES_SUBFORMS_MAP[bid]) {
+          SPECIES_SUBFORMS_MAP[bid] = {
+            tab: 'regional',
+            search: SPECIES_MAP[bid] ? SPECIES_MAP[bid].ko : pad4(bid),
+            label: '리전 ' + arr.length + '폼',
+            btnLabel: '리전폼 체크 ↗',
+            items: arr
+          };
+        }
+      });
+
+      (CATALOG.costumes || []).forEach(function(c) {
+        FORM_KEY_TO_BASE_ID[c[0]] = c[1];
+      });
+    })();
+
     var state = {
       version: 1,
       updatedAt: '',
@@ -2088,6 +2209,7 @@
     var currentFilteredTotal = 0;
     var currentCostumeFilteredKeys = [];
     var currentMultiFilteredKeys = [];
+    var currentUnownFilteredKeys = [];
 
     var ui = {
       view: 'brief',
@@ -2106,6 +2228,7 @@
       formTab: 'regional',
       formSearch: '',
       formOnlyMissing: false,
+      formMissingBit: 0,
       multiCat: '전체',
       costumeCat: '전체',
       costumeLimit: 84
@@ -2736,14 +2859,58 @@
       return state.formChecks[fkey] || 0;
     }
 
+    function syncOuterSpeciesFromForm(fkey, addedBits) {
+      if (!addedBits) return;
+      var bid = FORM_KEY_TO_BASE_ID[fkey];
+      if (!bid) {
+        var cust = (state.customCostumes || []).find(function(c) { return c.key === fkey; });
+        if (cust) bid = cust.baseId;
+      }
+      var sp = bid ? SPECIES_MAP[bid] : null;
+      if (!sp || !sp.mask) return;
+      var toSet = (addedBits | 1) & sp.mask & ~1024;
+      if (toSet) {
+        state.checks[bid] = (state.checks[bid] || 0) | toSet;
+      }
+    }
+
+    function getSpeciesSubformSummary(sid) {
+      var reg = SPECIES_SUBFORMS_MAP[sid];
+      if (!reg || !reg.items || !reg.items.length) return null;
+      var s = {
+        reg: reg,
+        total: reg.items.length,
+        base: 0, baseAvail: 0,
+        shiny: 0, shinyAvail: 0,
+        lucky: 0, luckyAvail: 0,
+        xxl: 0, xxlAvail: 0,
+        xxs: 0, xxsAvail: 0,
+        hundo: 0, hundoAvail: 0,
+        anyMiss: false
+      };
+      reg.items.forEach(function(it) {
+        var m = it.mask;
+        var chk = getFormCheckMask(it.key);
+        if (m & 1)   { s.baseAvail++;  if (chk & 1) s.base++; else s.anyMiss = true; }
+        if (m & 2)   { s.shinyAvail++; if (chk & 2) s.shiny++; else s.anyMiss = true; }
+        if (m & 4)   { s.luckyAvail++; if (chk & 4) s.lucky++; else s.anyMiss = true; }
+        if (m & 8)   { s.xxlAvail++;   if (chk & 8) s.xxl++; else s.anyMiss = true; }
+        if (m & 16)  { s.xxsAvail++;   if (chk & 16) s.xxs++; else s.anyMiss = true; }
+        if (m & 512) { s.hundoAvail++; if (chk & 512) s.hundo++; else s.anyMiss = true; }
+      });
+      return s;
+    }
+
     function toggleFormSlot(fkey, bit, availMask) {
       if (!(availMask & bit)) return;
       pushUndoSnapshot(fkey);
       var cur = state.formChecks[fkey] || 0;
       var turningOn = !(cur & bit);
-      var next = turningOn ? (cur | bit) : (cur & ~bit);
+      var autoBase = (turningOn && bit !== 1 && (availMask & 1)) ? 1 : 0;
+      var next = turningOn ? (cur | bit | autoBase) : (cur & ~bit);
       if (next === 0) delete state.formChecks[fkey];
       else state.formChecks[fkey] = next;
+      if (turningOn) syncOuterSpeciesFromForm(fkey, bit | 1);
       saveLocalAndQueueSync(true);
       var cat = findCatByBit(bit);
       showToast('폼/코스튬 · ' + cat.short + (turningOn ? ' 저장 ✓' : ' 해제'), true);
@@ -3057,6 +3224,19 @@
       if (mShadow.miss > 0) openList.push('그림자(' + mShadow.miss + ')');
       if (mPurified.miss > 0) openList.push('정화(' + mPurified.miss + ')');
 
+      var subSum = getSpeciesSubformSummary(baseNum);
+      var subFormHint = '';
+      if (subSum && subSum.anyMiss) {
+        var subMissParts = [];
+        if (subSum.base < subSum.baseAvail) subMissParts.push('일반 ' + subSum.base + '/' + subSum.baseAvail);
+        if (subSum.shiny < subSum.shinyAvail) subMissParts.push('이로치 ' + subSum.shiny + '/' + subSum.shinyAvail);
+        if (subSum.hundo < subSum.hundoAvail) subMissParts.push('4별 ' + subSum.hundo + '/' + subSum.hundoAvail);
+        if (subSum.lucky < subSum.luckyAvail) subMissParts.push('반짝 ' + subSum.lucky + '/' + subSum.luckyAvail);
+        if (subSum.xxl < subSum.xxlAvail) subMissParts.push('XXL ' + subSum.xxl + '/' + subSum.xxlAvail);
+        if (subSum.xxs < subSum.xxsAvail) subMissParts.push('XXS ' + subSum.xxs + '/' + subSum.xxsAvail);
+        subFormHint = ' [' + subSum.reg.label + ' 세부 진행: ' + subMissParts.slice(0, 4).join(' · ') + ']';
+      }
+
       if (openList.length > 0) {
         var how = hasRevHundo
           ? (revHundoWarn.trim() + (sizeGapWarn ? ' ' + sizeGapWarn.trim() : ''))
@@ -3070,7 +3250,17 @@
           priority: 2,
           chipText: hasRevHundo ? '4별 앞단계누락' : (sizeGapLabels.length ? (sizeGapLabels.join('·') + ' 진화누락') : ('미완 ' + openList.slice(0, 2).join('·'))),
           chipClass: (hasRevHundo || sizeGapLabels.length) ? 'urgent' : 'warn',
-          action: '남은 빈칸: ' + openList.join(', ') + ' — ' + how
+          action: '남은 빈칸: ' + openList.join(', ') + ' — ' + how + subFormHint
+        };
+      }
+
+      if (subSum && subSum.anyMiss) {
+        return {
+          done: false,
+          priority: 3,
+          chipText: subSum.reg.label + ' 미완',
+          chipClass: (subSum.base < subSum.baseAvail || subSum.hundo < subSum.hundoAvail || subSum.shiny < subSum.shinyAvail) ? 'urgent' : 'warn',
+          action: '겉 도감(' + pad4(baseNum) + ' ' + sp.ko + ')은 켜져 있지만 안쪽 세부 폼 빈칸이 남아 있어요!' + subFormHint + ' — 폼·코스튬 탭에서 등장 알파벳/폼을 대조해 파밍·교환하세요.'
         };
       }
 
@@ -3256,15 +3446,24 @@
     function renderDexQuickFilters() {
       var sizeGapChains = 0;
       var revHundoChains = 0;
+      var subFormGapCnt = 0;
       Object.keys(CHAIN_MAP).forEach(function(cid) {
         if (chainHasPartialGap(cid, [8, 16])) sizeGapChains++;
         if (chainHasReverseGap(cid, [512])) revHundoChains++;
+      });
+      Object.keys(SPECIES_SUBFORMS_MAP).forEach(function(sidStr) {
+        var sid = parseInt(sidStr, 10);
+        var sp = SPECIES_MAP[sid];
+        if (!sp || !sp.mask) return;
+        var ss = getSpeciesSubformSummary(sid);
+        if (ss && ss.anyMiss) subFormGapCnt++;
       });
       var quickItems = [
         { key: 'all', label: '전체 보기' },
         { key: 'miss_0', label: '일반 미등록' },
         { key: 'partial_size_fam', label: 'XXL·XXS 진화누락' + (sizeGapChains ? (' (' + sizeGapChains + '가문)') : '') },
         { key: 'reverse_hundo_fam', label: '4별 앞단계누락' + (revHundoChains ? (' (' + revHundoChains + '가문)') : '') },
+        { key: 'subform_gap_only', label: '세부폼 미완' + (subFormGapCnt ? (' (' + subFormGapCnt + '종)') : '') },
         { key: 'random_evo_only', label: '랜덤·진품(1%) 진화' },
         { key: 'dual_mega_only', label: '메가 X·Y (3종)' },
         { key: 'miss_6', label: '메가 미완' },
@@ -3277,6 +3476,25 @@
       });
       var el = document.getElementById('dex-quick-filter-strip');
       if (el) el.innerHTML = qHtml;
+    }
+
+    function buildSubFormBarHtml(sp) {
+      var ss = getSpeciesSubformSummary(sp.id);
+      if (!ss) return '';
+      var parts = [];
+      if (ss.baseAvail)  parts.push('일반 ' + ss.base + '/' + ss.baseAvail);
+      if (ss.shinyAvail) parts.push('이로치 ' + ss.shiny + '/' + ss.shinyAvail);
+      if (ss.hundoAvail) parts.push('4별 ' + ss.hundo + '/' + ss.hundoAvail);
+      if (ss.luckyAvail) parts.push('반짝 ' + ss.lucky + '/' + ss.luckyAvail);
+      var statusTxt = !ss.anyMiss
+        ? ('✓ ' + ss.reg.label + ' 전 항목 완료')
+        : (ss.reg.label + ' · ' + parts.join(' · '));
+      return '<div class="subform-bar ' + (!ss.anyMiss ? 'all-done' : '') + '">' +
+        '<span class="num-tab">' + escapeHtml(statusTxt) + '</span>' +
+        '<button type="button" class="btn sm" data-jump-subform-sid="' + sp.id + '" style="height:24px;padding:0 8px;font-size:11.5px;">' +
+          escapeHtml(ss.reg.btnLabel) +
+        '</button>' +
+      '</div>';
     }
 
     function buildMegaXYSubBarHtml(sp, chk, modalAnchorSid) {
@@ -3332,6 +3550,9 @@
           if (!(sp.mask & 1024)) return;
         } else if (mc === 'random_evo_only') {
           if (!RANDOM_EVO_SPECIES[sp.id]) return;
+        } else if (mc === 'subform_gap_only') {
+          var ssum = getSpeciesSubformSummary(sp.id);
+          if (!isRel || !ssum || !ssum.anyMiss) return;
         } else if (mc === 'miss_6') {
           var missX = (sp.mask & 64) && !(chk & 64);
           var missY = (sp.mask & 1024) && !(chk & 1024);
@@ -3458,6 +3679,7 @@
           '</div>' +
           '<div class="slot-matrix">' + slotsHtml + '</div>' +
           buildMegaXYSubBarHtml(sp, chk, 0) +
+          buildSubFormBarHtml(sp) +
         '</article>';
       });
 
@@ -3486,6 +3708,10 @@
           return false;
         }
       }
+      if (ui.formMissingBit) {
+        if (!(availMask & ui.formMissingBit)) return false;
+        if (getFormCheckMask(fkey) & ui.formMissingBit) return false;
+      }
       if (ui.formOnlyMissing) {
         if (availMask === 0) return false;
         var chk = getFormCheckMask(fkey);
@@ -3504,6 +3730,7 @@
       var next = allOn ? (cur & ~subMask) : (cur | subMask);
       if (next === 0) delete state.formChecks[fkey];
       else state.formChecks[fkey] = next;
+      if (!allOn) syncOuterSpeciesFromForm(fkey, subMask);
       saveLocalAndQueueSync(true);
       showToast(allOn ? '폼/코스튬 슬롯 전체 해제됨' : '폼/코스튬 해금 슬롯 전체 완료 ✓', true);
     }
@@ -3521,7 +3748,7 @@
       if (!iconFile) return '';
       var mId = iconFile.match(/^pm(\d+)\./);
       var pid = mId ? parseInt(mId[1], 10) : 0;
-      var zoomCls = (!isUnown && SMALL_SPRITE_IDS[pid]) ? ' thumb-zoom-sm' : '';
+      var zoomCls = (!isUnown && pid === 201) ? ' thumb-zoom-unown' : ((!isUnown && SMALL_SPRITE_IDS[pid]) ? ' thumb-zoom-sm' : '');
       var cls = (isUnown ? 'unown-thumb' : 'form-thumb') + zoomCls;
       var imgTag = '<img class="' + cls + '" src="' + SPRITE_CDN_PRIMARY + encodeURIComponent(iconFile) + '" ' +
         'data-icon="' + escapeHtml(iconFile) + '" alt="' + escapeHtml(altLabel || '') + '" ' +
@@ -3642,54 +3869,69 @@
       document.querySelectorAll('[data-form-tab]').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-form-tab') === ui.formTab);
       });
+      document.querySelectorAll('[data-form-missbit]').forEach(function(b) {
+        b.classList.toggle('active', parseInt(b.getAttribute('data-form-missbit'), 10) === (ui.formMissingBit || 0));
+      });
       var box = document.getElementById('forms-content-area');
       var tab = ui.formTab;
 
       if (tab === 'regional') {
-        var rBaseDone = 0, rTotal = CATALOG.regionalForms.length, cards = '';
+        var rBaseDone = 0, rShinyDone = 0, rHundoDone = 0, rTotal = CATALOG.regionalForms.length, cards = '';
         CATALOG.regionalForms.forEach(function(rf) {
           var fkey = rf[0], bid = rf[1], ko = rf[2], rtag = rf[3], hasSh = rf[6];
-          if (getFormCheckMask(fkey) & 1) rBaseDone++;
+          var rm = getFormCheckMask(fkey);
+          if (rm & 1) rBaseDone++;
+          if (rm & 2) rShinyDone++;
+          if (rm & 512) rHundoDone++;
           var mask = 1 | 2 | 4 | 8 | 16 | 512 | (hasSh ? (128 | 256) : 0);
           var hint = rtag + (hasSh ? ' · 그림자 해금' : '');
-          if (!formMatchesFilter(ko, hint, fkey, mask, FORM_CATS_8)) return;
+          if (!formMatchesFilter(ko + ' ' + pad4(bid), hint, fkey, mask, FORM_CATS_8)) return;
           cards += renderFormCard(fkey, pad4(bid), ko, hint, mask, FORM_CATS_8, '', getRegionalIconFile(fkey, bid));
         });
-        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">리전폼 일반 등록: ' + rBaseDone + ' / ' + rTotal + '종</span>' +
+        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">리전폼 일반: <strong>' + rBaseDone + ' / ' + rTotal + '</strong> · 이로치: ' + rShinyDone + ' · 4별: ' + rHundoDone + '</span>' +
           '<button type="button" class="btn sm" id="fill-all-regional-base">리전폼 58종 일반 일괄채움</button></div>' +
           '<div class="poke-grid">' + (cards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 리전폼이 없습니다.</div>') + '</div>';
       } else if (tab === 'vivillon') {
-        var vDone = 0, vCards = '';
+        var vDone = 0, vShiny = 0, vHundo = 0, vLucky = 0, vCards = '';
         VIVILLON_LIST.forEach(function(v) {
-          if (v[3] && (getFormCheckMask(v[0]) & 1)) vDone++;
+          var vm = getFormCheckMask(v[0]);
+          if (v[3]) {
+            if (vm & 1) vDone++;
+            if (vm & 2) vShiny++;
+            if (vm & 4) vLucky++;
+            if (vm & 512) vHundo++;
+          }
           var mask = v[3] ? (1 | 2 | 4 | 8 | 16 | 512) : 0;
           var hint = '엽서 지역: ' + v[2];
           if (!formMatchesFilter(v[1], hint, v[0], mask, FORM_CATS_6)) return;
           vCards += renderFormCard(v[0], '#0666', v[1], hint, mask, FORM_CATS_6, '', v[4]);
         });
-        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">해금 문양 등록: ' + vDone + ' / 18종 (팬시·몬스터볼 미해금)</span>' +
+        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">해금 18문양 · 일반: <strong>' + vDone + '/18</strong> · 이로치: ' + vShiny + '/18 · 4별: ' + vHundo + '/18 · 반짝: ' + vLucky + '/18 (팬시·몬스터볼 미해금)</span>' +
           '<button type="button" class="btn sm" id="fill-all-vivillon-base">비비용 18문양 일반 일괄채움</button></div>' +
           '<div class="poke-grid">' + (vCards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 비비용 문양이 없습니다.</div>') + '</div>';
       } else if (tab === 'unown') {
-        var uBase = 0, uShiny = 0, uCells = '';
+        var uBase = 0, uShiny = 0, uLucky = 0, uXxl = 0, uXxs = 0, uHundo = 0;
+        var uFiltered = [], uCards = '';
         UNOWN_CHARS.forEach(function(ch) {
           var fk = 'unown-' + ch;
           var m = getFormCheckMask(fk);
           if (m & 1) uBase++;
           if (m & 2) uShiny++;
-          if (ui.formSearch && ch.toLowerCase().indexOf(ui.formSearch.trim().toLowerCase()) === -1) return;
-          if (ui.formOnlyMissing && ((m & 3) === 3)) return;
-          uCells += '<div class="unown-cell">' +
-            spriteImgHtml(getUnownIconFile(ch), '안농 ' + ch, true) +
-            '<span class="unown-char">' + escapeHtml(ch) + '</span>' +
-            '<div class="unown-toggles">' +
-              '<button type="button" class="slot-btn ' + ((m & 1) ? 'checked' : '') + '" data-ftoggle-key="' + fk + '" data-ftoggle-bit="1" data-ftoggle-mask="3">일반</button>' +
-              '<button type="button" class="slot-btn ' + ((m & 2) ? 'checked' : '') + '" data-ftoggle-key="' + fk + '" data-ftoggle-bit="2" data-ftoggle-mask="3">이로치</button>' +
-            '</div>' +
-          '</div>';
+          if (m & 4) uLucky++;
+          if (m & 8) uXxl++;
+          if (m & 16) uXxs++;
+          if (m & 512) uHundo++;
+          var isSpec = (ch === '!' || ch === '?');
+          var hint = isSpec ? 'GO Fest · 투어 현장/향로 한정 특수 기호' : ('알파벳 ' + ch + '폼 · 이벤트 향로·레이드');
+          if (!formMatchesFilter('안농 ' + ch + ' ' + ch, hint, fk, 543, FORM_CATS_6)) return;
+          uFiltered.push(fk);
+          uCards += renderFormCard(fk, '#0201', '안농 ' + ch, hint, 543, FORM_CATS_6, '', getUnownIconFile(ch));
         });
-        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">안농 일반: ' + uBase + ' / 28 · 이로치: ' + uShiny + ' / 28</span>' +
-          '<button type="button" class="btn sm" id="fill-all-unown-base">안농 일반 28종 전체 채움</button></div><div class="unown-grid">' + uCells + '</div>';
+        currentUnownFilteredKeys = uFiltered;
+        var allUnownVisOn = uFiltered.length > 0 && uFiltered.every(function(k) { return !!(getFormCheckMask(k) & 1); });
+        box.innerHTML = '<div class="dex-summary-bar"><span class="num-tab">안농 28종 · 일반: <strong>' + uBase + '/28</strong> · 이로치: <strong>' + uShiny + '/28</strong> · 4별: <strong>' + uHundo + '/28</strong> · 반짝: <strong>' + uLucky + '/28</strong> · XXL: ' + uXxl + '/28 · XXS: ' + uXxs + '/28</span>' +
+          (uFiltered.length > 0 ? '<button type="button" class="btn sm ' + (allUnownVisOn ? '' : 'primary') + '" id="fill-all-unown-base">' + (allUnownVisOn ? '현재 목록 일반 일괄해제' : '현재 목록(' + uFiltered.length + '종) 일반 전체채움') + '</button>' : '') +
+          '</div><div class="poke-grid">' + (uCards || '<div class="event-group" style="grid-column:1/-1;">조건에 맞는 안농 알파벳이 없습니다.</div>') + '</div>';
       } else if (tab === 'multi') {
         var mDone = 0, mCatCounts = { '전체': MULTI_FORMS.length };
         MULTI_FORMS.forEach(function(mf) {
@@ -4166,6 +4408,7 @@
           '</div>' +
           '<div class="slot-matrix">' + slots + '</div>' +
           buildMegaXYSubBarHtml(fsp, chk, sid) +
+          buildSubFormBarHtml(fsp) +
         '</div>';
       });
 
@@ -4531,9 +4774,35 @@
         return;
       }
 
+      var jumpSub = t.closest('[data-jump-subform-sid]');
+      if (jumpSub) {
+        var jSid = parseInt(jumpSub.getAttribute('data-jump-subform-sid'), 10);
+        var jReg = SPECIES_SUBFORMS_MAP[jSid];
+        if (jReg) {
+          closeModal();
+          ui.formTab = jReg.tab;
+          ui.formSearch = jReg.search || '';
+          ui.formMissingBit = 0;
+          if (jReg.tab === 'multi') ui.multiCat = '전체';
+          var fInp = document.getElementById('forms-search-input');
+          if (fInp) fInp.value = ui.formSearch;
+          switchView('forms');
+        }
+        return;
+      }
+
       var fTab = t.closest('[data-form-tab]');
       if (fTab) {
         ui.formTab = fTab.getAttribute('data-form-tab');
+        renderFormsView();
+        if (window.scrollY > 260) window.scrollTo(0, 0);
+        return;
+      }
+
+      var fMissBit = t.closest('[data-form-missbit]');
+      if (fMissBit) {
+        ui.formMissingBit = parseInt(fMissBit.getAttribute('data-form-missbit'), 10) || 0;
+        ui.costumeLimit = 84;
         renderFormsView();
         if (window.scrollY > 260) window.scrollTo(0, 0);
         return;
@@ -4565,6 +4834,7 @@
           var nxt = allMOn ? (cur & ~1) : (cur | 1);
           if (nxt === 0) delete state.formChecks[k];
           else state.formChecks[k] = nxt;
+          if (!allMOn) syncOuterSpeciesFromForm(k, 1);
         });
         saveLocalAndQueueSync(true);
         renderFormsView();
@@ -4591,6 +4861,7 @@
           var nxt = allVisOn ? (cur & ~1) : (cur | 1);
           if (nxt === 0) delete state.formChecks[k];
           else state.formChecks[k] = nxt;
+          if (!allVisOn) syncOuterSpeciesFromForm(k, 1);
         });
         saveLocalAndQueueSync(true);
         renderFormsView();
@@ -4616,6 +4887,7 @@
         pushUndoSnapshot('리전폼 일반 58종');
         CATALOG.regionalForms.forEach(function(rf) {
           state.formChecks[rf[0]] = (state.formChecks[rf[0]] || 0) | 1;
+          syncOuterSpeciesFromForm(rf[0], 1);
         });
         saveLocalAndQueueSync(true);
         renderFormsView();
@@ -4626,7 +4898,10 @@
       if (t.closest('#fill-all-vivillon-base')) {
         pushUndoSnapshot('비비용 해금 18종');
         VIVILLON_LIST.forEach(function(v) {
-          if (v[3]) state.formChecks[v[0]] = (state.formChecks[v[0]] || 0) | 1;
+          if (v[3]) {
+            state.formChecks[v[0]] = (state.formChecks[v[0]] || 0) | 1;
+            syncOuterSpeciesFromForm(v[0], 1);
+          }
         });
         saveLocalAndQueueSync(true);
         renderFormsView();
@@ -4656,14 +4931,21 @@
       }
 
       if (t.closest('#fill-all-unown-base')) {
-        pushUndoSnapshot('안농 일반 28종');
-        UNOWN_CHARS.forEach(function(ch) {
-          var fk = 'unown-' + ch;
-          state.formChecks[fk] = (state.formChecks[fk] || 0) | 1;
+        var targetKeys = currentUnownFilteredKeys.length ? currentUnownFilteredKeys : UNOWN_CHARS.map(function(ch) { return 'unown-' + ch; });
+        pushUndoSnapshot('안농 일반 일괄');
+        var allUOn = targetKeys.every(function(k) { return !!(getFormCheckMask(k) & 1); });
+        targetKeys.forEach(function(fk) {
+          var cur = state.formChecks[fk] || 0;
+          var nxt = allUOn ? (cur & ~1) : (cur | 1);
+          if (nxt === 0) delete state.formChecks[fk];
+          else state.formChecks[fk] = nxt;
+          if (!allUOn) syncOuterSpeciesFromForm(fk, 1);
         });
         saveLocalAndQueueSync(true);
         renderFormsView();
-        showToast('안농 28종 일반 도감을 모두 체크했습니다', true);
+        showToast(allUOn
+          ? ('현재 목록 안농 ' + targetKeys.length + '종 일반 체크를 해제했습니다')
+          : ('현재 목록 안농 ' + targetKeys.length + '종 일반 도감을 모두 체크했습니다 ✓'), true);
         return;
       }
 
