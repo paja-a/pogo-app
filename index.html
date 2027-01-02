@@ -4239,12 +4239,10 @@
       var luckyTradeStage1 = [], luckyAndHundoPriority = [];
       var basicMissingTradeable = [];
 
-      var chainAnyHundoMiss = {};
       var chainXxlPartial = {}, chainXxsPartial = {}, chainRevHundo = {};
       Object.keys(CHAIN_MAP).forEach(function(cid) {
         var relMembers = CHAIN_MAP[cid].filter(function(fid) { return SPECIES_MAP[fid].mask !== 0; });
         if (!relMembers.length) return;
-        chainAnyHundoMiss[cid] = relMembers.some(function(fid) { return !(getCheckMask(fid) & 512); });
         chainXxlPartial[cid] = chainHasPartialGap(cid, [8]);
         chainXxsPartial[cid] = chainHasPartialGap(cid, [16]);
         chainRevHundo[cid] = chainHasReverseGap(cid, [512]);
@@ -4287,7 +4285,9 @@
         if (evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 512) && !(getCheckMask(d) & 512); })) {
           hundoEvoParents.push(sid);
         }
-        if ((sp.mask & 128) && chainAnyHundoMiss[sp.chain]) {
+        // 정화한 개체 자신이나 그 진화체의 4별 칸이 비어 있을 때만 대상으로 둔다.
+        if ((sp.mask & 128) && (((sp.mask & 512) && !(chk & 512)) ||
+            evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 512) && !(getCheckMask(d) & 512); }))) {
           purifyHundoTargets.push(sid);
         }
 
@@ -4335,11 +4335,11 @@
         },
         {
           track: 'box',
-          title: '2. [정화 4별 발굴] 정화하면 4별(100%)이 되는 잠든 고개체 그림자 (앞단계 빈칸 포함!)',
-          desc: '4별 빈칸(최종체만 4별이고 앞단계가 빈 가문 포함!)이 있는 가문의 보유 그림자 중 세 스탯 모두 11~15인 후보입니다. 13/13/13 이상이면 정화 즉시 4별 빈칸이 메워집니다!',
+          title: '2. [정화 4별 후보] 정화하면 4별(100%)이 될 수 있는 고개체 그림자 (평가 확인 필수)',
+          desc: '게임 검색은 11~15를 한 묶음으로만 구분해서 안 되는 개체도 섞여 나옵니다. 정화 전에 평가를 열어 공격·방어·HP가 모두 13 이상인지 꼭 확인하세요. 하나라도 12 이하면 4별이 되지 않습니다.',
           count: purifyHundoTargets.length + '종 대상',
           btnLabel: '후보 스캔 복사',
-          str: buildAndQuery('그림자&3-공격&3-방어&3-HP', purifyHundoTargets, '')
+          str: buildAndQuery('그림자&3*&3-공격&3-방어&3-HP', purifyHundoTargets, '')
         },
         {
           track: 'box',
