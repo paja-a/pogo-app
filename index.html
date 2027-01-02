@@ -2631,8 +2631,225 @@
     }
 
     // Live ScrapedDuck Raid & Team GO Rocket Auto-Scanner
-    var liveFeedEvents = [];
-    var LS_LIVE_FEED = 'pogo_live_scrapedduck_v1';
+    // raids: 현재 레이드 목록(해외 사이트 기준), schedule: 시작·종료 시각이 있는 레이드 일정, rockets: 로켓단에게서 잡을 수 있는 그림자 전체
+    var liveFeed = { ts: 0, raids: [], schedule: [], rockets: [] };
+    var LS_LIVE_FEED = 'pogo_live_scrapedduck_v2';
+
+    var KST_OFFSET_MS = 9 * 3600 * 1000;
+    var DAY_MS = 24 * 3600 * 1000;
+    var SOON_WINDOW_MS = 7 * DAY_MS;
+
+    // 게임 이벤트 시각은 지역별 현지 시간이므로, 시간대 표기가 없으면 한국 시간(UTC+9)으로 해석한다.
+    function parseEventTime(v) {
+      if (!v) return null;
+      var str = String(v);
+      var ms = /(?:Z|[+-]\d{2}:\d{2})$/.test(str) ? Date.parse(str) : Date.parse(str.slice(0, 16) + ':00+09:00');
+      return isNaN(ms) ? null : ms;
+    }
+
+    function formatKst(ms) {
+      var d = new Date(ms + KST_OFFSET_MS);
+      var hh = ('0' + d.getUTCHours()).slice(-2), mm = ('0' + d.getUTCMinutes()).slice(-2);
+      return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + '일월화수목금토'.charAt(d.getUTCDay()) + ') ' + hh + ':' + mm;
+    }
+
+    function formatSpan(ms) {
+      var min = Math.max(1, Math.ceil(ms / 60000));
+      var d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+      if (d > 0) return d + '일' + (h ? ' ' + h + '시간' : '');
+      if (h > 0) return h + '시간' + (m ? ' ' + m + '분' : '');
+      return m + '분';
+    }
+
+    // start·end(ms)와 현재 시각으로 진행 상태와 남은 기간 문구를 만든다.
+    function getPeriodInfo(start, end, now) {
+      if (!start && !end) return { state: 'none', label: '', range: '', chip: '' };
+      var range = (start ? formatKst(start) : '') + ' ~ ' + (end ? formatKst(end) : '');
+      if (end && now >= end) return { state: 'ended', label: '종료', range: range, chip: '' };
+      if (start && now < start) return { state: 'soon', label: formatSpan(start - now) + ' 뒤 시작', range: range, chip: 'warn' };
+      return {
+        state: 'live',
+        label: end ? formatSpan(end - now) + ' 남음' : '진행 중',
+        range: range,
+        chip: end && end - now < DAY_MS ? 'urgent' : 'ok'
+      };
+    }
+
+    function periodChipHtml(start, end, now) {
+      var info = getPeriodInfo(start, end, now);
+      if (info.state === 'none') return '';
+      return '<span class="chip num-tab ' + info.chip + '" data-period-start="' + (start || '') + '" data-period-end="' + (end || '') + '" data-period-state="' + info.state + '">' + escapeHtml(info.label) + '</span>';
+    }
+
+    // 화면을 켜 둔 동안 남은 기간을 갱신하고, 시작·종료 시점을 지나면 목록을 다시 그린다.
+    function tickPeriods() {
+      if (ui.view !== 'brief' || document.hidden) return;
+      var now = Date.now();
+      var changed = Array.prototype.some.call(document.querySelectorAll('[data-period-state]'), function(el) {
+        var info = getPeriodInfo(Number(el.getAttribute('data-period-start')) || null, Number(el.getAttribute('data-period-end')) || null, now);
+        if (info.state !== el.getAttribute('data-period-state')) return true;
+        el.textContent = info.label;
+        el.className = 'chip num-tab ' + info.chip;
+        return false;
+      });
+      if (changed) renderBriefView();
+    }
+
+    // 5성 레이드 중 지역별로 보스가 달라 한국 체육관에는 나오지 않을 수 있는 포켓몬
+    var OVERSEAS_RAID_IDS = { 481: 1, 482: 1, 794: 1, 795: 1, 797: 1 };
+
+    function targetBaseNum(t) {
+      return (typeof t.id === 'string' && t.id.indexOf('-') !== -1) ? (t.baseId || parseInt(t.id, 10)) : Number(t.id);
+    }
+
+    function sameRaidTarget(a, b) {
+      if (a.costumeId || b.costumeId) return !!a.costumeId && a.costumeId === b.costumeId;
+      var norm = function(n) { return String(n || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ''); };
+      return norm(a.name) === norm(b.name);
+    }
+
+    function buildRaidTarget(r, cat) {
+      var sid = resolveEnglishPokeId(r.name, r.image);
+      if (!sid) return null;
+      var isSh = /^Shadow\s+/i.test(r.name);
+      var isMg = /^Mega\s+|^Primal\s+/i.test(r.name);
+      var isCos = /wearing|outfit|Hat/i.test(r.name);
+      var tierKo = String(r.tier || '레이드')
+        .replace('1-Star Raids', '1성')
+        .replace('3-Star Raids', '3성')
+        .replace('5-Star Raids', '5성')
+        .replace('Mega Raids', '메가');
+      var obj = {
+        id: sid,
+        name: translateLiveName(r.name, sid),
+        channel: isSh ? ('그림자 ' + tierKo + ' 레이드') : (isMg ? '메가 레이드' : (tierKo + ' 레이드')),
+        ivFloor: isSh ? '6/6/6 (정화 4별 1/37)' : '10/10/10 (4별 1/216)',
+        cat: cat || (isMg ? 'mega' : (/5-Star/.test(r.tier || '') ? (isSh ? 'shadow5' : 'star5') : 'low'))
+      };
+      var mxyRaid = String(r.name || '').match(/\s+([XY])(?:\s|\(|$)/i);
+      if (isMg && mxyRaid) obj.megaForm = mxyRaid[1].toUpperCase();
+      if (isCos && sid === 25) { obj.form = 'costume'; obj.costumeId = 'c-pika-partytop'; }
+      else if (isCos && sid === 39) { obj.form = 'costume'; obj.costumeId = 'c-jiggly-ribbon'; }
+      else if (isCos && sid === 163) { obj.form = 'costume'; obj.costumeId = 'c-hoothoot-ny'; }
+      return obj;
+    }
+
+    // 기간이 공개된 5성·메가·그림자 5성 레이드 일정을 { cat, start, end, targets }로 정리한다.
+    function buildRaidSchedule(events) {
+      var out = [];
+      (events || []).forEach(function(ev) {
+        if (ev.eventType !== 'raid-battles') return;
+        var title = String(ev.name || '');
+        var cat = /Shadow Raids/i.test(title) ? 'shadow5' : (/Mega Raids/i.test(title) ? 'mega' : (/5-star/i.test(title) ? 'star5' : ''));
+        var start = parseEventTime(ev.start), end = parseEventTime(ev.end);
+        if (!cat || !start || !end) return;
+        var rb = (ev.extraData && ev.extraData.raidbattles) || {};
+        var list = (rb.bosses && rb.bosses.length) ? rb.bosses : (rb.shinies || []);
+        if (!list.length) {
+          list = title.replace(/\s+in\s+.*$/i, '').split(/,\s*(?:and\s+)?|\s+and\s+/i).map(function(n) { return { name: n.trim() }; });
+        }
+        var targets = [];
+        list.forEach(function(b) {
+          var name = String(b.name || '').trim();
+          if (cat === 'mega' && !/^(?:Mega|Primal)\s/i.test(name)) return;
+          if (cat === 'shadow5' && !/^Shadow\s/i.test(name)) name = 'Shadow ' + name;
+          var t = buildRaidTarget({ name: name, image: b.image, tier: '5-Star Raids' }, cat);
+          if (t && !targets.some(function(x) { return sameRaidTarget(x, t); })) targets.push(t);
+        });
+        if (targets.length) out.push({ cat: cat, start: start, end: end, targets: targets });
+      });
+      return out;
+    }
+
+    // 저장해 둔 레이드 정보를 현재 한국 시각 기준의 진행 중·예정 목록으로 바꾼다.
+    function getLiveRaids(now) {
+      var active = [], upcoming = [], low = [], unscheduled = [];
+      liveFeed.schedule.forEach(function(sc) {
+        if (now >= sc.end || sc.start - now > 14 * DAY_MS) return;
+        sc.targets.forEach(function(t) {
+          (now >= sc.start ? active : upcoming).push(Object.assign({}, t, { start: sc.start, end: sc.end }));
+        });
+      });
+      liveFeed.raids.forEach(function(t) {
+        if (t.cat === 'low') { low.push(Object.assign({}, t)); return; }
+        // 현재 목록은 교체가 늦게 반영되므로, 같은 등급의 일정이 진행 중이거나 일정상 이미 끝났거나 시작 전인 보스는 뺀다.
+        var hasSchedule = liveFeed.schedule.some(function(sc) {
+          return sc.cat === t.cat && ((now >= sc.start && now < sc.end) || sc.targets.some(function(x) { return sameRaidTarget(x, t); }));
+        });
+        if (!hasSchedule) unscheduled.push(Object.assign({}, t));
+      });
+      active.sort(function(a, b) { return a.end - b.end; });
+      upcoming.sort(function(a, b) { return a.start - b.start; });
+      return { active: active.concat(unscheduled), upcoming: upcoming, low: low };
+    }
+
+    // 첫 화면에 보여 줄 일정을 진행 중(먼저 끝나는 순) → 상시 → 예정(먼저 시작하는 순)으로 만든다. 끝난 일정은 뺀다.
+    function collectBriefEvents(now) {
+      var raids = getLiveRaids(now);
+      var timed = raids.active.concat(raids.upcoming);
+      var ongoing = [], always = [], soon = [];
+      var curated = (eventsData.events || []).map(function(ev) {
+        return Object.assign({}, ev, { startMs: parseEventTime(ev.start), endMs: parseEventTime(ev.end) });
+      }).filter(function(ev) { return !(ev.endMs && now >= ev.endMs); });
+
+      var inRaid = function(t) { return /레이드/.test(t.channel || '') && !/패스/.test(t.channel || ''); };
+      // 이벤트 안내에 이미 있는 1·3성 보스는 중복 표시하지 않고, 레이드 안내에 적힌 종료일은 가져온다.
+      raids.low = raids.low.filter(function(t) {
+        var skip = false;
+        curated.forEach(function(ev) {
+          if (ev.startMs && now < ev.startMs) return;
+          if (!(ev.targets || []).some(function(ct) { return inRaid(ct) && sameRaidTarget(ct, t); })) return;
+          if (ev.kind === 'raid') t.end = ev.endMs;
+          else skip = true;
+        });
+        return !skip;
+      });
+      curated.forEach(function(ev) {
+        var before = (ev.targets || []).length;
+        ev.targets = (ev.targets || []).filter(function(ct) {
+          if (!inRaid(ct)) return true;
+          var pool = ev.kind === 'raid' ? timed.concat(raids.low) : timed;
+          return !pool.some(function(t) { return sameRaidTarget(ct, t); });
+        });
+        if (before && !ev.targets.length) return;
+        (ev.startMs && now < ev.startMs ? soon : ongoing).push(ev);
+      });
+
+      if (raids.active.length) {
+        ongoing.push({
+          id: 'live-raids-auto', title: '5성·메가·그림자 5성 레이드', live: true, hidePeriod: true,
+          startMs: null, endMs: raids.active.reduce(function(m, t) { return t.end ? Math.min(m, t.end) : m; }, Infinity),
+          bonus: '공개된 레이드 일정을 한국 시간으로 계산해 지금 진행 중인 보스만 보여줍니다. 기간이 안 보이는 보스는 종료일이 아직 공개되지 않은 것입니다.', targets: raids.active
+        });
+      }
+      if (raids.low.length) {
+        always.push({
+          id: 'live-raids-low', title: '1성·3성 레이드 보스', badge: '수시 교체', live: true,
+          bonus: '종료일이 공개되지 않는 등급입니다. 해외 사이트의 현재 목록이라 보스 교체 직후에는 한국과 하루 정도 다를 수 있습니다.', targets: raids.low
+        });
+      }
+      var rockets = (liveFeed.rockets || []).filter(function(t) {
+        return (CHAIN_MAP[SPECIES_MAP[t.id].chain] || [t.id]).some(function(fid) {
+          var mask = SPECIES_MAP[fid].mask, chk = getCheckMask(fid);
+          return ((mask & 128) && !(chk & 128)) || ((mask & 256) && !(chk & 256));
+        });
+      });
+      if (rockets.length) {
+        always.push({
+          id: 'live-rockets-auto', title: 'GO 로켓단 포획 가능 그림자·정화 미완성 타겟', badge: '로켓단 ' + rockets.length + '가문 미완', urgent: false,
+          bonus: '로켓단 조무래기·간부·비주기에게서 잡을 수 있는 그림자 중 내 그림자·정화 도감이 비어 있는 가문입니다.', targets: rockets
+        });
+      }
+      if (raids.upcoming.length) {
+        soon.push({
+          id: 'live-raids-next', title: '다음 레이드 일정', hidePeriod: true, startMs: raids.upcoming[0].start, endMs: null,
+          bonus: '앞으로 2주 안에 시작하는 5성·메가·그림자 5성 레이드입니다.', targets: raids.upcoming
+        });
+      }
+      ongoing.sort(function(a, b) { return (a.endMs || Infinity) - (b.endMs || Infinity); });
+      soon.sort(function(a, b) { return a.startMs - b.startMs; });
+      return (state.customEvents || []).concat(ongoing, always, soon);
+    }
 
     function resolveEnglishPokeId(engName, imgUrl) {
       var raw = String(engName || '').trim();
@@ -2682,6 +2899,9 @@
       var suffix = '';
       var mxy = raw.match(/\s+([XY])(?:\s|\(|$)/i);
       if (mxy && /^Mega\s+/i.test(raw)) suffix += ' ' + mxy[1].toUpperCase();
+      if (/\(?Therian/i.test(raw)) suffix += ' (영물폼)';
+      else if (/\(?Incarnate/i.test(raw)) suffix += ' (화신폼)';
+      else if (/\(?Origin/i.test(raw)) suffix += ' (오리진폼)';
       if (/wearing|outfit|Hat|costume/i.test(raw)) suffix += ' (코스튬)';
       return prefix + sp.ko + suffix;
     }
@@ -2691,8 +2911,8 @@
         var cached = localStorage.getItem(LS_LIVE_FEED);
         if (cached && !manual) {
           var cObj = JSON.parse(cached);
-          if (cObj && Array.isArray(cObj.items)) {
-            liveFeedEvents = cObj.items;
+          if (cObj && Array.isArray(cObj.raids) && Array.isArray(cObj.schedule) && Array.isArray(cObj.rockets)) {
+            liveFeed = cObj;
             if (Date.now() - (cObj.ts || 0) < 3 * 3600 * 1000) {
               if (ui.view === 'brief') renderBriefView();
               return;
@@ -2705,47 +2925,13 @@
         var base = 'https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/';
         var rRes = await fetch(base + 'raids.json?_t=' + Date.now());
         var rkRes = await fetch(base + 'rocketLineups.json?_t=' + Date.now());
-        var built = [];
+        var evRes = await fetch(base + 'events.json?_t=' + Date.now());
+        var next = { ts: Date.now(), raids: liveFeed.raids, schedule: liveFeed.schedule, rockets: liveFeed.rockets };
 
         if (rRes.ok) {
-          var raids = await rRes.json();
-          var rTargets = [];
-          (raids || []).forEach(function(r) {
-            var sid = resolveEnglishPokeId(r.name, r.image);
-            if (!sid) return;
-            var isSh = /^Shadow\s+/i.test(r.name);
-            var isMg = /^Mega\s+|^Primal\s+/i.test(r.name);
-            var isCos = /wearing|outfit|Hat/i.test(r.name);
-            var tierKo = String(r.tier || '레이드')
-              .replace('1-Star Raids', '1성')
-              .replace('3-Star Raids', '3성')
-              .replace('5-Star Raids', '5성')
-              .replace('Mega Raids', '메가');
-            var ch = isSh ? ('그림자 ' + tierKo + ' 레이드') : (isMg ? '메가 레이드' : (tierKo + ' 레이드'));
-            var obj = {
-              id: sid,
-              name: translateLiveName(r.name, sid),
-              channel: ch,
-              ivFloor: isSh ? '6/6/6 (정화 4별 1/37)' : '10/10/10 (4별 1/216)'
-            };
-            var mxyRaid = String(r.name || '').match(/\s+([XY])(?:\s|\(|$)/i);
-            if (isMg && mxyRaid) obj.megaForm = mxyRaid[1].toUpperCase();
-            if (isCos && sid === 25) { obj.form = 'costume'; obj.costumeId = 'c-pika-partytop'; }
-            else if (isCos && sid === 39) { obj.form = 'costume'; obj.costumeId = 'c-jiggly-ribbon'; }
-            else if (isCos && sid === 163) { obj.form = 'costume'; obj.costumeId = 'c-hoothoot-ny'; }
-            rTargets.push(obj);
-          });
-          if (rTargets.length) {
-            built.push({
-              id: 'live-raids-auto',
-              title: '실시간 체육관 레이드 보스 (자동 스캔)',
-              badge: 'LIVE 레이드 ' + rTargets.length + '종',
-              urgent: true,
-              bonus: '현재 체육관에 실제 등장 중인 1·3·5성·메가·그림자 레이드 보스 중 내 도감 미완성 타겟만 자동 추출합니다.',
-              targets: rTargets
-            });
-          }
+          next.raids = ((await rRes.json()) || []).map(function(r) { return buildRaidTarget(r); }).filter(Boolean);
         }
+        if (evRes.ok) next.schedule = buildRaidSchedule(await evRes.json());
 
         if (rkRes.ok) {
           var rockets = await rkRes.json();
@@ -2761,13 +2947,6 @@
                 if (!sid || seenRk[sid]) return;
                 var sp = SPECIES_MAP[sid];
                 if (!sp) return;
-                var fam = CHAIN_MAP[sp.chain] || [sid];
-                var missShOrPu = fam.some(function(fid) {
-                  var fsp = SPECIES_MAP[fid];
-                  var chk = getCheckMask(fid);
-                  return ((fsp.mask & 128) && !(chk & 128)) || ((fsp.mask & 256) && !(chk & 256));
-                });
-                if (!missShOrPu) return;
                 seenRk[sid] = true;
                 rkTargets.push({
                   id: sid,
@@ -2778,22 +2957,13 @@
               });
             });
           });
-          if (rkTargets.length) {
-            built.push({
-              id: 'live-rockets-auto',
-              title: '현재 GO 로켓단 포획 가능 그림자·정화 미완성 타겟 (자동 스캔)',
-              badge: 'LIVE 로켓단 ' + rkTargets.length + '가문 미완',
-              urgent: false,
-              bonus: '현재 로켓단 조무래기·간부·비주기가 실제 드롭하는 그림자 포켓몬 중 내 그림자·정화 도감이 비어 있는 가문입니다.',
-              targets: rkTargets
-            });
-          }
+          next.rockets = rkTargets;
         }
 
-        if (built.length) {
-          liveFeedEvents = built;
+        if (rRes.ok || rkRes.ok || evRes.ok) {
+          liveFeed = next;
           try {
-            localStorage.setItem(LS_LIVE_FEED, JSON.stringify({ ts: Date.now(), items: built }));
+            localStorage.setItem(LS_LIVE_FEED, JSON.stringify(liveFeed));
           } catch (e) {}
           if (ui.view === 'brief') renderBriefView();
           if (manual) showToast('실시간 레이드·로켓단 라인업을 최신 상태로 갱신했습니다', false);
@@ -3406,15 +3576,21 @@
       if (ui.evFilter === 'pinned') {
         evWrap.innerHTML = '';
       } else {
-        var allEvents = (state.customEvents || []).concat(liveFeedEvents || []).concat(eventsData.events || []);
+        var now = Date.now();
+        var allEvents = collectBriefEvents(now);
         var groupsHtml = '';
         allEvents.forEach(function(ev) {
-          if (ui.evFilter === 'urgent' && !ev.urgent) return;
+          // 기간이 있으면 진행 중이거나 7일 안에 시작하는 일정을 '집중·임박'으로 본다.
+          var isNear = ev.live || (ev.startMs || ev.endMs ? (!ev.startMs || ev.startMs - now <= SOON_WINDOW_MS) : ev.urgent);
+          if (ui.evFilter === 'urgent' && !isNear) return;
           var cardsHtml = '';
           (ev.targets || []).forEach(function(t) {
             var diag = diagnoseTarget(t);
             if ((ui.evFilter === 'urgent' || ui.evFilter === 'all_missing') && diag.done) return;
-            var baseNum = (typeof t.id === 'string' && t.id.indexOf('-') !== -1) ? (t.baseId || parseInt(t.id, 10)) : Number(t.id);
+            if (ui.evFilter === 'urgent' && t.start && t.start - now > SOON_WINDOW_MS) return;
+            var baseNum = targetBaseNum(t);
+            var tPeriod = getPeriodInfo(t.start, t.end, now);
+            var maybeOverseas = OVERSEAS_RAID_IDS[baseNum] && /레이드/.test(t.channel || '');
             var openAttr = t.form === 'costume'
               ? ('data-jump-costume="' + escapeHtml(t.costumeId || '') + '"')
               : ('data-open-family="' + baseNum + '"');
@@ -3428,20 +3604,27 @@
               '<div class="target-meta">' +
                 '<span>획득처: ' + escapeHtml(t.channel || '-') + '</span>' +
                 (t.ivFloor ? '<span>· 보정: ' + escapeHtml(t.ivFloor) + '</span>' : '') +
+                (maybeOverseas ? '<span>· 해외 지역 보스일 수 있음 (리모트 레이드 확인)</span>' : '') +
               '</div>' +
+              (tPeriod.state !== 'none' ? '<div class="target-meta" style="align-items:center;">' + periodChipHtml(t.start, t.end, now) +
+                '<span>' + escapeHtml(t.start ? tPeriod.range : formatKst(t.end) + '까지') + '</span></div>' : '') +
             '</div>';
           });
 
           if (!cardsHtml && (ui.evFilter === 'urgent' || ui.evFilter === 'all_missing')) return;
 
+          var evPeriod = ev.hidePeriod ? getPeriodInfo(null, null, now) : getPeriodInfo(ev.startMs, ev.endMs, now);
           groupsHtml += '<article class="event-group">' +
             '<div class="event-top">' +
               '<div style="min-width:0;flex:1;">' +
                 '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
-                  '<span class="chip ' + (ev.urgent ? 'urgent' : '') + '">' + escapeHtml(ev.badge || '일정') + '</span>' +
+                  (evPeriod.state === 'none'
+                    ? '<span class="chip ' + (ev.urgent ? 'urgent' : '') + '">' + escapeHtml(ev.badge || (ev.live ? '진행 중' : '예정')) + '</span>'
+                    : '<span class="chip">' + (evPeriod.state === 'live' ? '진행 중' : '예정') + '</span>' + periodChipHtml(ev.startMs, ev.endMs, now)) +
                   (ev.isCustom ? '<button type="button" class="btn sm" data-del-event="' + escapeHtml(ev.id) + '" style="height:22px;font-size:11px;">삭제</button>' : '') +
                 '</div>' +
                 '<h3 class="event-title">' + escapeHtml(ev.title) + '</h3>' +
+                (evPeriod.range ? '<p class="event-bonus num-tab">' + escapeHtml(evPeriod.range) + '</p>' : '') +
                 (ev.bonus ? '<p class="event-bonus">' + escapeHtml(ev.bonus) + '</p>' : '') +
               '</div>' +
             '</div>' +
@@ -3449,7 +3632,9 @@
           '</article>';
         });
 
-        evWrap.innerHTML = groupsHtml || '<div class="event-group"><p style="margin:0;font-size:14px;color:var(--ink-muted);">현재 진행·임박 이벤트 중 미완성 타겟이 없습니다! <code>예정 포함 미완성</code> 탭도 확인해 보세요.</p></div>';
+        var noteHtml = '<p class="event-bonus" style="margin:0 0 10px;">모든 시간은 한국 시간 기준입니다.' +
+          (liveFeed.ts ? ' 레이드·로켓단 정보는 ' + formatKst(liveFeed.ts) + '에 확인했습니다.' : '') + '</p>';
+        evWrap.innerHTML = noteHtml + (groupsHtml || '<div class="event-group"><p style="margin:0;font-size:14px;color:var(--ink-muted);">현재 진행·임박 이벤트 중 미완성 타겟이 없습니다! <code>예정 포함 미완성</code> 탭도 확인해 보세요.</p></div>');
       }
 
       var sbHtml = '';
@@ -5681,6 +5866,12 @@
     renderAll();
     ingestHashSync();
     fetchLiveScrapedDuck(false);
+    setInterval(tickPeriods, 60000);
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) return;
+      tickPeriods();
+      fetchLiveScrapedDuck(false);
+    });
     if (getPat()) {
       pullFromGitHub(true);
     }
