@@ -4229,22 +4229,20 @@
     }
 
     function computeDynamicQueries() {
-      var xxlEvoParents = [], xxlDoneFamilies = [], xxlGapParents = [];
-      var xxsEvoParents = [], xxsDoneFamilies = [], xxsGapParents = [];
+      var xxlEvoParents = [], xxlDoneFamilies = [];
+      var xxsEvoParents = [], xxsDoneFamilies = [];
       var shadowEvoParents = [];
       var purifyBaseCandidates = [];
-      var hundoEvoParents = [], purifyHundoTargets = [];
+      var hundoEvoParents = [];
       var reverseHundoTradeStage1 = [], reverseHundoMissingStages = [];
       var shinyEvoParents = [];
       var luckyTradeStage1 = [], luckyAndHundoPriority = [];
       var basicMissingTradeable = [];
 
-      var chainXxlPartial = {}, chainXxsPartial = {}, chainRevHundo = {};
+      var chainRevHundo = {};
       Object.keys(CHAIN_MAP).forEach(function(cid) {
         var relMembers = CHAIN_MAP[cid].filter(function(fid) { return SPECIES_MAP[fid].mask !== 0; });
         if (!relMembers.length) return;
-        chainXxlPartial[cid] = chainHasPartialGap(cid, [8]);
-        chainXxsPartial[cid] = chainHasPartialGap(cid, [16]);
         chainRevHundo[cid] = chainHasReverseGap(cid, [512]);
       });
 
@@ -4263,13 +4261,11 @@
         if (isSizeTransferSafe(sid, 8)) xxlDoneFamilies.push(sid);
         if (evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 8) && !(getCheckMask(d) & 8); })) {
           xxlEvoParents.push(sid);
-          if (chainXxlPartial[sp.chain]) xxlGapParents.push(sid);
         }
 
         if (isSizeTransferSafe(sid, 16)) xxsDoneFamilies.push(sid);
         if (evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 16) && !(getCheckMask(d) & 16); })) {
           xxsEvoParents.push(sid);
-          if (chainXxsPartial[sp.chain]) xxsGapParents.push(sid);
         }
 
         if ((sp.mask & 128) && evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 128) && !(getCheckMask(d) & 128); })) {
@@ -4285,12 +4281,6 @@
         if (evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 512) && !(getCheckMask(d) & 512); })) {
           hundoEvoParents.push(sid);
         }
-        // 정화한 개체 자신이나 그 진화체의 4별 칸이 비어 있을 때만 대상으로 둔다.
-        if ((sp.mask & 128) && (((sp.mask & 512) && !(chk & 512)) ||
-            evoDesc.some(function(d) { return (SPECIES_MAP[d].mask & 512) && !(getCheckMask(d) & 512); }))) {
-          purifyHundoTargets.push(sid);
-        }
-
         if (chainRevHundo[sp.chain]) {
           if (hasSelfMissingButDescOn(sid, 512)) {
             reverseHundoMissingStages.push(sid);
@@ -4322,7 +4312,37 @@
         return (prefix ? prefix + '&' : '') + comp + (suffix ? '&' + suffix : '');
       }
 
-      return [
+      // 게임에서는 잡는 순간 등록되므로, 앱에서 비어 있는 칸의 포켓몬이 박스에 있으면 새로 얻었거나 체크를 빠뜨린 것이다.
+      function missingIds(bit) {
+        return CATALOG.species.map(function(r) { return r[0]; }).filter(function(sid) {
+          var mask = SPECIES_MAP[sid].mask;
+          // 일반 칸은 아직 앱에 미구현으로 남은 종도 포함해, 새로 출시된 포켓몬까지 걸러낸다.
+          if (bit === 1) return !(getCheckMask(sid) & 1);
+          return !!(mask & bit) && !(getCheckMask(sid) & bit);
+        });
+      }
+      var newCatchChecks = [
+        { bit: 1,   key: '',         label: '일반',   note: '처음 얻은 포켓몬입니다. 앱에 칸이 없는 종이 나오면 새로 출시된 포켓몬이라 앱 업데이트가 필요합니다.' },
+        { bit: 2,   key: '색이 다른', label: '이로치', note: '알로라·가라르 등 리전폼 이로치만 가진 종은 폼 탭에 체크했어도 계속 나올 수 있습니다.' },
+        { bit: 512, key: '4*',       label: '4별',    note: '' },
+        { bit: 4,   key: '반짝반짝', label: '반짝',   note: '' },
+        { bit: 8,   key: 'XXL',      label: 'XXL',    note: '' },
+        { bit: 16,  key: 'XXS',      label: 'XXS',    note: '' },
+        { bit: 128, key: '그림자',   label: '그림자', note: '' },
+        { bit: 256, key: '정화',     label: '정화',   note: '' }
+      ].map(function(c) {
+        var ids = missingIds(c.bit);
+        return {
+          track: 'check',
+          title: '[새로 등록 확인 · ' + c.label + '] 박스에 있는데 앱에는 비어 있는 ' + c.label,
+          desc: '결과에 나온 포켓몬은 도감 탭에서 ' + c.label + ' 칸을 체크하세요.' + (c.note ? ' ' + c.note : ''),
+          count: ids.length + '종 빈칸',
+          btnLabel: '확인식 복사',
+          str: buildAndQuery(c.key, ids, '')
+        };
+      });
+
+      return newCatchChecks.concat([
         {
           track: 'box',
           title: '1. [박스 4별 발굴] 잡아놓고 안 진화시킨 보유 4별(100%)',
@@ -4336,35 +4356,15 @@
         {
           track: 'box',
           title: '2. [정화 4별 후보] 정화하면 4별(100%)이 될 수 있는 고개체 그림자 (평가 확인 필수)',
-          desc: '게임 검색은 11~15를 한 묶음으로만 구분해서 안 되는 개체도 섞여 나옵니다. 정화 전에 평가를 열어 공격·방어·HP가 모두 13 이상인지 꼭 확인하세요. 하나라도 12 이하면 4별이 되지 않습니다.',
-          count: purifyHundoTargets.length + '종 대상',
+          desc: '번호 없이 조건만 보므로 앞으로 잡을 그림자까지 모두 찾습니다. 게임 검색은 11~15를 한 묶음으로만 구분해서 안 되는 개체도 섞여 나옵니다. 정화 전에 평가를 열어 공격·방어·HP가 모두 13 이상인지 꼭 확인하세요. 하나라도 12 이하면 4별이 되지 않습니다.',
+          count: '조건 전용',
           btnLabel: '후보 스캔 복사',
-          str: buildAndQuery('그림자&3*&3-공격&3-방어&3-HP', purifyHundoTargets, '')
+          str: '그림자&3*&3-공격&3-방어&3-HP'
         },
         {
           track: 'box',
-          title: '3. [XXL 진화누락 구출] 예전에 1단계만 찍고 진화체 누락된 보유 XXL',
-          desc: '1단계 도감만 등록돼 있어 새로 잡아도 미등록 그림자가 안 뜨는 가문입니다. 박스에 있다면 절대 박사에게 보내지 말고 진화시키세요!',
-          count: xxlGapParents.length + '종 구출대상',
-          btnLabel: '전수 스캔 복사(사탕무관)',
-          str: buildAndQuery('XXL', xxlGapParents, ''),
-          altLabel: '즉시 진화분만',
-          altStr: buildAndQuery('XXL&진화', xxlGapParents, '')
-        },
-        {
-          track: 'box',
-          title: '4. [XXS 진화누락 구출] 예전에 1단계만 찍고 진화체 누락된 보유 XXS',
-          desc: '1단계 XXS만 찍혀 있고 2·3단계가 비어 있는 가문의 보유 XXS를 박스에서 즉시 구출합니다.',
-          count: xxsGapParents.length + '종 구출대상',
-          btnLabel: '전수 스캔 복사(사탕무관)',
-          str: buildAndQuery('XXS', xxsGapParents, ''),
-          altLabel: '즉시 진화분만',
-          altStr: buildAndQuery('XXS&진화', xxsGapParents, '')
-        },
-        {
-          track: 'box',
-          title: '5. [XXL 전체 미등록] 진화시키면 상위 XXL 빈칸이 채워지는 보유분',
-          desc: '보유 XXL 중 진화 시 상위 단계 XXL 도감 불이 새로 켜지는 모든 대상입니다.',
+          title: '3. [XXL 진화] 진화시키면 XXL 빈칸이 채워지는 포켓몬',
+          desc: '전 단계 등록 여부와 상관없이 진화체 XXL가 비어 있는 종을 모두 담았습니다. 새로 잡은 XXL도 바로 걸리니, 여기 나오면 박사에게 보내지 말고 진화시키세요.',
           count: xxlEvoParents.length + '종 대상',
           btnLabel: '전수 스캔 복사(사탕무관)',
           str: buildAndQuery('XXL', xxlEvoParents, ''),
@@ -4373,8 +4373,8 @@
         },
         {
           track: 'box',
-          title: '6. [XXS 전체 미등록] 진화시키면 상위 XXS 빈칸이 채워지는 보유분',
-          desc: '보유 XXS 중 진화 시 상위 단계 XXS 도감 불이 새로 켜지는 모든 대상입니다.',
+          title: '4. [XXS 진화] 진화시키면 XXS 빈칸이 채워지는 포켓몬',
+          desc: '전 단계 등록 여부와 상관없이 진화체 XXS가 비어 있는 종을 모두 담았습니다. 새로 잡은 XXS도 바로 걸리니, 여기 나오면 박사에게 보내지 말고 진화시키세요.',
           count: xxsEvoParents.length + '종 대상',
           btnLabel: '전수 스캔 복사(사탕무관)',
           str: buildAndQuery('XXS', xxsEvoParents, ''),
@@ -4383,7 +4383,17 @@
         },
         {
           track: 'box',
-          title: '7. [그림자 · 정화 · 이로치 발굴] 박스에서 진화·정화로 바로 메울 그림자',
+          title: '5. [이로치 상위 미등록 발굴] 잡아두고 안 진화시킨 색이 다른 포켓몬',
+          desc: '보유 이로치 중 진화시키면 상위 단계 이로치 도감이 새로 등록되는 개체입니다.',
+          count: shinyEvoParents.length + '종 대상',
+          btnLabel: '전수 스캔 복사(사탕무관)',
+          str: buildAndQuery('색이 다른', shinyEvoParents, ''),
+          altLabel: '즉시 진화분만',
+          altStr: buildAndQuery('색이 다른&진화', shinyEvoParents, '')
+        },
+        {
+          track: 'box',
+          title: '6. [그림자 진화] 그림자 그대로 진화시키면 빈칸이 채워지는 포켓몬',
           desc: '그림자 상태 그대로 진화시켜야 상위 그림자 도감이 채워지는 보유 개체입니다.',
           count: shadowEvoParents.length + '종 대상',
           btnLabel: '전수 스캔 복사(사탕무관)',
@@ -4393,25 +4403,15 @@
         },
         {
           track: 'box',
-          title: '8. [정화 도감 발굴] 정화 후 연쇄 진화시킬 보유 그림자 추출식',
+          title: '7. [정화 도감 발굴] 정화 후 연쇄 진화시킬 보유 그림자 추출식',
           desc: '본체 또는 상위 진화체의 정화 도감이 아직 비어 있는 보유 그림자 포켓몬입니다 (1단계 정화 후 연쇄 진화 권장).',
           count: purifyBaseCandidates.length + '종 대상',
           btnLabel: '전수 스캔 복사',
           str: buildAndQuery('그림자', purifyBaseCandidates, '')
         },
         {
-          track: 'box',
-          title: '9. [이로치 상위 미등록 발굴] 잡아두고 안 진화시킨 색이 다른 포켓몬',
-          desc: '보유 이로치 중 진화시키면 상위 단계 이로치 도감이 새로 등록되는 개체입니다.',
-          count: shinyEvoParents.length + '종 대상',
-          btnLabel: '전수 스캔 복사(사탕무관)',
-          str: buildAndQuery('색이 다른', shinyEvoParents, ''),
-          altLabel: '즉시 진화분만',
-          altStr: buildAndQuery('색이 다른&진화', shinyEvoParents, '')
-        },
-        {
           track: 'recatch',
-          title: '10. [4별 앞단계 재포획·교환] 최종체만 4별이 있고 앞단계가 빈 1단계 요청식',
+          title: '8. [4별 앞단계 재포획·교환] 최종체만 4별이 있고 앞단계가 빈 1단계 요청식',
           desc: '포켓몬은 퇴화가 불가능하므로, 박스에 1단계 4별이나 정화용 그림자가 없다면 상대방에게 이 식을 보내 교환(반짝 1/64)하거나 리서치·야생에서 다시 잡아야 합니다.',
           count: reverseHundoMissingStages.length + '칸 앞단계누락',
           btnLabel: '교환 요청식 복사',
@@ -4421,7 +4421,7 @@
         },
         {
           track: 'recatch',
-          title: '11. [확정 반짝 1순위] 반짝 + 4별 동시 빈칸 최우선 교환 타겟',
+          title: '9. [확정 반짝 1순위] 반짝 + 4별 동시 빈칸 최우선 교환 타겟',
           desc: '반짝 도감과 4별 도감이 둘 다 비어 있어 반짝 프렌드 또는 연도-2021 확정 반짝 교환(1/64 확률 4별) 효율이 가장 높은 후보군입니다.',
           count: luckyAndHundoPriority.length + '종 대상',
           btnLabel: '교환식 복사',
@@ -4429,7 +4429,7 @@
         },
         {
           track: 'recatch',
-          title: '12. [일일 100교환] 반짝반짝 미완성 1단계 일반 교환 요청식',
+          title: '10. [일일 100교환] 반짝반짝 미완성 1단계 일반 교환 요청식',
           desc: '특별교환을 제외하고 반짝이 뜨면 진화로 2~3칸을 한 번에 채울 수 있는 1단계 재료만 상대방·내 박스에서 추려줍니다.',
           count: luckyTradeStage1.length + '종 대상',
           btnLabel: '교환식 복사',
@@ -4437,7 +4437,7 @@
         },
         {
           track: 'recatch',
-          title: '13. [기본 도감 미등록] 상대방 박스 미등록 교환 요청식',
+          title: '11. [기본 도감 미등록] 상대방 박스 미등록 교환 요청식',
           desc: '내가 아직 기본 도감에 등록하지 못한 교환 가능 포켓몬만 상대방 박스에서 찾아줍니다.',
           count: basicMissingTradeable.length + '종 미등록',
           btnLabel: '교환식 복사',
@@ -4445,7 +4445,7 @@
         },
         {
           track: 'recatch',
-          title: '14. [안심 박사행 · XXL] 진화체·모습별 칸까지 다 채운 XXL 정리식',
+          title: '12. [안심 박사행 · XXL] 진화체·모습별 칸까지 다 채운 XXL 정리식',
           desc: '자신과 진화체 XXL을 모두 채운 종만 나옵니다. 이로치·반짝·3~4별·그림자·전설·코스튬·배경·즐겨찾기·태그·2021년 이전 개체는 자동 제외되지만, 다이맥스·쇼케이스용은 보내기 전에 직접 확인하세요.',
           count: xxlDoneFamilies.length + '종 졸업',
           btnLabel: '박사행 복사',
@@ -4453,13 +4453,13 @@
         },
         {
           track: 'recatch',
-          title: '15. [안심 박사행 · XXS] 진화체·모습별 칸까지 다 채운 XXS 정리식',
+          title: '13. [안심 박사행 · XXS] 진화체·모습별 칸까지 다 채운 XXS 정리식',
           desc: '자신과 진화체 XXS를 모두 채운 종만 나옵니다. 이로치·반짝·3~4별·그림자·전설·코스튬·배경·즐겨찾기·태그·2021년 이전 개체는 자동 제외되지만, 다이맥스·쇼케이스용은 보내기 전에 직접 확인하세요.',
           count: xxsDoneFamilies.length + '종 졸업',
           btnLabel: '박사행 복사',
           str: buildAndQuery('XXS&' + TRANSFER_GUARD, xxsDoneFamilies, '')
         }
-      ];
+      ]);
     }
 
     var PRESET_QUERIES = [
@@ -4477,7 +4477,13 @@
       var dHtml = '';
       var seenTrack = {};
       dyn.forEach(function(q, idx) {
-        if (q.track === 'box' && !seenTrack.box) {
+        if (q.track === 'check' && !seenTrack.check) {
+          seenTrack.check = true;
+          dHtml += '<div class="query-track-banner">' +
+            '<p class="query-track-title">새로 잡은 포켓몬 등록 확인</p>' +
+            '<p class="query-track-sub">새로 잡거나 교환·진화한 뒤 게임에서 검색해 보세요. 나오는 포켓몬이 <strong>아직 앱에 체크하지 않은 것</strong>입니다. 체크하면 다음부터는 나오지 않습니다.</p>' +
+          '</div>';
+        } else if (q.track === 'box' && !seenTrack.box) {
           seenTrack.box = true;
           dHtml += '<div class="query-track-banner">' +
             '<p class="query-track-title">트랙 A · 지금 내 박스에 이미 있는데 안 챙겨서 비어 있는 칸 (잠든 재료 발굴)</p>' +
